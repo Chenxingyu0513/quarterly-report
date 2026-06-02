@@ -288,7 +288,7 @@ function getPhotoFromAttachment(att, defaultTableId) {
 function transformRecords(records, customerMaster, defaultTableId) {
   const issues = records.map((record) => {
     const fields = record.fields || {};
-    const issue = { id: 0 };
+    const issue = { id: 0, feishuRecordId: record.record_id || "" };
 
     for (const [zhKey, enKey] of Object.entries(FIELD_MAP)) {
       const value = extractFieldValue(fields[zhKey]);

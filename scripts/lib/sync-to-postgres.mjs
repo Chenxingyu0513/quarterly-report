@@ -1,11 +1,14 @@
 /**
- * 飞书数据同步到 Postgres
+ * 飞书数据同步到 Postgres（第二阶段：双写）
  *
  * 双写策略：
  * - 飞书原始数据继续写入 TypeScript 文件（现有链路不变）
  * - 同时写入 Postgres 的 report_periods / cases / case_photos / case_selection_states / feishu_sync_records
+ * - feishuRecordId：使用飞书真实 record_id（非 registrationNumber）
  * - 以飞书为准的字段：customerName, customerNo, area, problemType, description, waterVolume, waterVolumeStatus, sourceData
- * - 以本地工作台为准的字段（CaseSelectionState）：isIncluded, isKeyCase, isTypical
+ * - CaseSelectionState（方案 A）：每次同步以飞书/TS 数据为准，镜像写入 Postgres
+ *   当前阶段 Postgres 不独立维护选择状态，仅作为并行验证层
+ *   后续第三阶段切换到 Postgres 后，选择状态才由工作台直接写入 Postgres
  * - 删除/失效：飞书记录不存在时，不删除 Postgres 数据（保留历史），仅标记 syncedAt
  * - 重复记录：以 (feishuRecordId, reportPeriodId) 复合唯一约束 upsert
  * - 图片记录：每次同步全量替换该 case 的 photos
@@ -63,17 +66,15 @@ export async function syncToPostgres({ records, issues, period, periodTitle, yea
     const reportPeriod = await prisma.reportPeriod.findUnique({ where: { period } });
     if (!reportPeriod) throw new Error(`找不到期次: ${period}`);
 
-    // 2. 构建飞书记录 ID → 原始记录的 Map（用于提取原始数据）
+    // 2. 构建飞书 record_id → 原始记录的 Map（用于提取 sourceData）
     const recordMap = new Map();
     for (const rec of records) {
-      const fields = rec.fields || {};
-      const regNo = fields["注册号"] || "";
-      if (regNo) recordMap.set(regNo, rec);
+      if (rec.record_id) recordMap.set(rec.record_id, rec);
     }
 
     // 3. 逐条 upsert cases + case_photos + case_selection_states
     for (const issue of issues) {
-      const feishuRecordId = issue.registrationNumber || `generated-${issue.id}`;
+      const feishuRecordId = issue.feishuRecordId || `generated-${issue.id}`;
       const now = new Date();
 
       try {
@@ -96,7 +97,7 @@ export async function syncToPostgres({ records, issues, period, periodTitle, yea
             waterVolume: issue.waterVolume,
             waterVolumeStatus: mapWaterVolumeStatus(issue.waterVolumeStatus),
             sortOrder: issue.displayOrder || 0,
-            sourceData: recordMap.get(issue.registrationNumber)?.fields || null,
+            sourceData: recordMap.get(feishuRecordId)?.fields || null,
             feishuUpdatedAt: now,
             syncedAt: now,
           },
@@ -108,7 +109,7 @@ export async function syncToPostgres({ records, issues, period, periodTitle, yea
             waterVolume: issue.waterVolume,
             waterVolumeStatus: mapWaterVolumeStatus(issue.waterVolumeStatus),
             sortOrder: issue.displayOrder || 0,
-            sourceData: recordMap.get(issue.registrationNumber)?.fields || null,
+            sourceData: recordMap.get(feishuRecordId)?.fields || null,
             feishuUpdatedAt: now,
             syncedAt: now,
           },

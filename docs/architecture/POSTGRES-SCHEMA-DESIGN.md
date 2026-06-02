@@ -224,6 +224,8 @@ model CaseSelectionState {
 - `changedAt`：操作时间
 
 > **设计决策：** `isIncluded`/`isKeyCase`/`isTypical` 是本表专属职责，Case 表不冗余这三个字段。CaseSelectionState 是选择状态的唯一正式来源（source of truth）。
+>
+> **第二阶段同步策略（方案 A）：** 当前阶段采用"镜像写入"——每次飞书同步时，将 TS 数据中的 isIncluded/isKeyCase/isTypical 覆盖写入 Postgres。Postgres 不独立维护选择状态，仅作为并行验证层。后续第三阶段切换到 Postgres 后，选择状态才由工作台直接写入 Postgres，届时改为"仅初始化缺失记录"（方案 B）。
 
 ---
 
