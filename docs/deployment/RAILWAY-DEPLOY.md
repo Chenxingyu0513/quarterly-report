@@ -6,13 +6,7 @@
 
 ## 一、为什么选择 Railway
 
-### 不适合 Vercel 的原因
-
-| 问题 | 说明 |
-|------|------|
-| 文件系统持久化 | Vercel Serverless 是只读文件系统，无法保存发布快照 |
-| Playwright 支持 | Vercel 对浏览器自动化支持有限，PDF 生成可能失败 |
-| 长期运行进程 | Vercel 是函数即服务，不适合需要持久状态的应用 |
+> 早期曾评估过 Vercel 方案，因文件系统持久化、Playwright 支持和长期运行进程等限制而放弃。详见 `docs/archive/development/` 中的历史文档。
 
 ### Railway 的优势
 

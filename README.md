@@ -71,7 +71,7 @@ ORACLE_DSN=your_oracle_dsn
 - DeepSeek 变量用于 AI 草稿生成
 - Oracle 变量只在公司内网导出客户基础信息时需要
 
-更完整的部署要求见 [DEPLOY.md](/e:/质控抄收工作季度汇报演示稿项目/quarterly-report/DEPLOY.md)。
+更完整的部署要求见 [DEPLOY.md](DEPLOY.md)。
 
 ## 常用命令
 
@@ -81,7 +81,6 @@ ORACLE_DSN=your_oracle_dsn
 | `npm run build` | 生产构建 |
 | `npm run start` | 启动生产服务 |
 | `npm run sync` | 从飞书全量同步案例数据 |
-| `npm run sync:customers` | 从 Oracle 导出客户基础信息 |
 | `npm run check:feishu-schema` | 校验飞书字段结构 |
 | `npm run check:images` | 回归检查图片加载 |
 | `npm run pdf` | 生成 PDF |
@@ -105,10 +104,10 @@ npm run pdf
 
 ## 文档分工
 
-- [使用说明.md](/e:/质控抄收工作季度汇报演示稿项目/quarterly-report/使用说明.md)：给日常使用者看的操作说明
-- [DEPLOY.md](/e:/质控抄收工作季度汇报演示稿项目/quarterly-report/DEPLOY.md)：给部署和运维看的说明
-- [DESIGN_SPEC.md](/e:/质控抄收工作季度汇报演示稿项目/quarterly-report/DESIGN_SPEC.md)：界面、演示稿、归档页的设计与验收规范
-- [docs/setup/feishu-sync.md](/e:/质控抄收工作季度汇报演示稿项目/quarterly-report/docs/setup/feishu-sync.md)：飞书字段、客户基础信息和同步前置配置
+- [使用说明.md](使用说明.md)：给日常使用者看的操作说明
+- [DEPLOY.md](DEPLOY.md)：给部署和运维看的说明
+- [DESIGN_SPEC.md](DESIGN_SPEC.md)：界面、演示稿、归档页的设计与验收规范
+- [docs/setup/feishu-sync.md](docs/setup/feishu-sync.md)：飞书字段、客户基础信息和同步前置配置
 
 ## 当前定位
 

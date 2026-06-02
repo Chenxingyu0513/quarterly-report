@@ -54,6 +54,9 @@
 - [architecture/KNOWLEDGE-BASE-DESIGN.md](architecture/KNOWLEDGE-BASE-DESIGN.md)
   - 知识库设计（内容、结构、AI 调用）
 
+- [architecture/SCHEMA-REVIEW.md](architecture/SCHEMA-REVIEW.md)
+  - Postgres Schema 实现前审查报告
+
 ### 配置指南
 
 - [setup/feishu-sync.md](setup/feishu-sync.md)
@@ -103,6 +106,8 @@ docs/
 │   └── PATH-VERIFICATION.md    # 路径校验报告
 ├── architecture/                # 架构设计文档
 │   ├── DATA-ARCHITECTURE.md    # 数据架构设计
+│   ├── POSTGRES-SCHEMA-DESIGN.md # Postgres Schema 设计
+│   ├── SCHEMA-REVIEW.md        # Schema 实现前审查报告
 │   └── KNOWLEDGE-BASE-DESIGN.md # 知识库设计
 ├── setup/                       # 配置指南
 │   └── feishu-sync.md          # 飞书同步配置

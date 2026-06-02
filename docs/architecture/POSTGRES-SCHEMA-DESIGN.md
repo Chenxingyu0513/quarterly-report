@@ -92,6 +92,7 @@ model ReportPeriod {
   year          Int                 // 2026
   quarter       Int                 // 1
   status        String   @default("draft")  // 'draft' | 'published' | 'archived'
+  isCurrent     Boolean  @default(false)     // 是否为当前编辑期次
   publishedAt   DateTime?
   publishedBy   String?
   createdAt     DateTime @default(now())
@@ -100,6 +101,10 @@ model ReportPeriod {
   // 关联
   cases         Case[]
   publications  Publication[]
+  selectionStates CaseSelectionState[]
+  aiDrafts      AiDraft[]
+  aiConfirmedInsights AiConfirmedInsight[]
+  syncRecords   FeishuSyncRecord[]
 
   @@map("report_periods")
 }
@@ -108,14 +113,17 @@ model ReportPeriod {
 **字段说明：**
 - `period`：期次标识，格式 `YYYY-QN`，唯一
 - `status`：期次状态，draft/published/archived
+- `isCurrent`：是否为当前编辑期次，同一时间只能有一个 `true`
 - `year`/`quarter`：便于查询和排序
+
+---
 
 ### 2. cases（案例主表）
 
 ```prisma
 model Case {
   id                String   @id @default(cuid())
-  feishuRecordId    String?  @unique  // 飞书记录 ID
+  feishuRecordId    String?            // 飞书记录 ID
   reportPeriodId    String
   customerName      String
   customerNo        String?            // 客户编号
@@ -128,6 +136,9 @@ model Case {
   isKeyCase         Boolean  @default(false)  // 是否重点案例
   isTypical         Boolean  @default(false)  // 是否典型案例
   sortOrder         Int      @default(0)      // 排序顺序
+  sourceData        Json?              // 飞书原始数据 JSON
+  feishuUpdatedAt   DateTime?          // 飞书记录最后更新时间
+  syncedAt          DateTime?          // 最后同步时间
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
@@ -136,8 +147,8 @@ model Case {
   photos            CasePhoto[]
   selectionStates   CaseSelectionState[]
 
+  @@unique([feishuRecordId, reportPeriodId])
   @@index([reportPeriodId])
-  @@index([feishuRecordId])
   @@index([isIncluded])
   @@index([problemType])
   @@map("cases")
@@ -145,24 +156,32 @@ model Case {
 ```
 
 **字段说明：**
-- `feishuRecordId`：飞书记录 ID，用于同步，唯一
+- `feishuRecordId`：飞书记录 ID，用于同步，与 `reportPeriodId` 组成复合唯一
 - `isIncluded`/`isKeyCase`/`isTypical`：案例状态标记
 - `waterVolumeStatus`：水量状态分类
+- `sourceData`：飞书原始数据 JSON，便于追溯
+- `feishuUpdatedAt`：飞书记录最后更新时间，用于增量同步
+- `syncedAt`：最后同步时间，用于判断是否需要更新
+
+---
 
 ### 3. case_photos（案例图片）
 
 ```prisma
 model CasePhoto {
-  id            String   @id @default(cuid())
-  caseId        String
-  feishuFileKey String?            // 飞书文件 key
-  url           String?            // 飞书图片 URL
-  localPath     String?            // 本地存储路径
-  sortOrder     Int      @default(0)
-  createdAt     DateTime @default(now())
+  id              String   @id @default(cuid())
+  caseId          String
+  feishuFileKey   String?            // 飞书文件 key
+  feishuMediaId   String?            // 飞书 media_id，用于 API 获取
+  url             String?            // 飞书图片 URL
+  localPath       String?            // 本地存储路径
+  isSnapshot      Boolean  @default(false)  // 是否为发布快照图
+  snapshotPath    String?            // 快照存储路径
+  sortOrder       Int      @default(0)
+  createdAt       DateTime @default(now())
 
   // 关联
-  case          Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  case            Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
 
   @@index([caseId])
   @@map("case_photos")
@@ -171,49 +190,62 @@ model CasePhoto {
 
 **字段说明：**
 - `feishuFileKey`：飞书文件标识，用于下载
+- `feishuMediaId`：飞书 media_id，用于 API 获取
 - `localPath`：本地存储路径，用于已发布快照
+- `isSnapshot`：是否为发布快照图
+- `snapshotPath`：快照存储路径
+
+---
 
 ### 4. case_selection_states（案例选择状态）
 
 ```prisma
 model CaseSelectionState {
-  id            String   @id @default(cuid())
-  caseId        String   @unique
-  isIncluded    Boolean  @default(true)
-  isKeyCase     Boolean  @default(false)
-  isTypical     Boolean  @default(false)
-  reason        String?            // 选择/排除原因
-  changedBy     String?            // 操作人
-  changedAt     DateTime @default(now())
+  id              String   @id @default(cuid())
+  caseId          String
+  reportPeriodId  String
+  isIncluded      Boolean  @default(true)
+  isKeyCase       Boolean  @default(false)
+  isTypical       Boolean  @default(false)
+  reason          String?            // 选择/排除原因
+  changedBy       String?            // 操作人
+  changedAt       DateTime @default(now())
 
   // 关联
-  case          Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  case            Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  reportPeriod    ReportPeriod @relation(fields: [reportPeriodId], references: [id])
 
+  @@unique([caseId, reportPeriodId])
   @@map("case_selection_states")
 }
 ```
 
 **字段说明：**
-- 记录案例选择状态的变更历史
+- 按 `(caseId, reportPeriodId)` 复合唯一，支持同一案例在不同期次有不同状态
 - `reason`：选择或排除的原因
 - `changedBy`：操作人标识
+- `changedAt`：操作时间
+
+---
 
 ### 5. ai_drafts（AI 初稿）
 
 ```prisma
 model AiDraft {
-  id            String   @id @default(cuid())
-  reportPeriodId String
-  contentType   String             // 'chapter5' | 'chapter6' | 'summary'
-  content       String             // AI 生成的内容
-  model         String?            // 使用的 AI 模型
-  promptVersion String?            // prompt 版本
-  status        String   @default("draft")  // 'draft' | 'rejected'
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id              String   @id @default(cuid())
+  reportPeriodId  String
+  contentType     String             // 'chapter5' | 'chapter6' | 'summary'
+  content         String             // AI 生成的内容
+  structuredData  Json?              // 结构化数据（rootCauses、improvements 等）
+  caseIds         String[]           // 生成时使用的案例 ID 列表
+  model           String?            // 使用的 AI 模型
+  promptVersion   String?            // prompt 版本
+  status          String   @default("draft")  // 'draft' | 'rejected'
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   // 关联
-  reportPeriod  ReportPeriod @relation(fields: [reportPeriodId], references: [id])
+  reportPeriod    ReportPeriod @relation(fields: [reportPeriodId], references: [id])
 
   @@index([reportPeriodId])
   @@index([contentType])
@@ -223,37 +255,44 @@ model AiDraft {
 
 **字段说明：**
 - `contentType`：内容类型，第五章/第六章/摘要
+- `structuredData`：结构化数据，存储 rootCauses、improvements 等
+- `caseIds`：生成时使用的案例 ID 列表，便于追溯
 - `status`：草稿状态，draft/rejected
 - `model`/`promptVersion`：记录 AI 生成参数
+
+---
 
 ### 6. ai_confirmed_insights（正式确认内容）
 
 ```prisma
 model AiConfirmedInsight {
-  id            String   @id @default(cuid())
-  reportPeriodId String
-  contentType   String             // 'chapter5' | 'chapter6' | 'summary'
-  content       String             // 确认后的内容
-  sourceDraftId String?            // 来源草稿 ID
-  confirmedBy   String?            // 确认人
-  confirmedAt   DateTime @default(now())
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id              String   @id @default(cuid())
+  reportPeriodId  String
+  contentType     String             // 'chapter5' | 'chapter6' | 'summary'
+  content         String             // 确认后的内容
+  structuredData  Json?              // 结构化数据
+  sourceDraftId   String?            // 来源草稿 ID
+  confirmedBy     String?            // 确认人
+  confirmedAt     DateTime @default(now())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   // 关联
-  reportPeriod  ReportPeriod @relation(fields: [reportPeriodId], references: [id])
+  reportPeriod    ReportPeriod @relation(fields: [reportPeriodId], references: [id])
 
+  @@unique([reportPeriodId, contentType])
   @@index([reportPeriodId])
-  @@index([contentType])
-  @@unique([reportPeriodId, contentType])  // 每个期次每种类型只有一个确认版本
   @@map("ai_confirmed_insights")
 }
 ```
 
 **字段说明：**
+- `structuredData`：结构化数据，存储 rootCauses、improvements 等
 - `sourceDraftId`：来源草稿 ID，追溯来源
 - `confirmedBy`/`confirmedAt`：确认操作记录
 - 唯一约束：每个期次每种类型只有一个确认版本
+
+---
 
 ### 7. publications（发布记录）
 
@@ -262,7 +301,15 @@ model Publication {
   id                String   @id @default(cuid())
   reportPeriodId    String
   period            String             // '2026-q1'
+  slug              String   @unique   // '2026-q1'
+  version           Int      @default(1)
+  isLatest          Boolean  @default(true)
   snapshotPath      String             // 'data/published-reports/2026-q1'
+  reportJsonPath    String?            // report.json 路径
+  aiInsightsPath    String?            // ai-insights.json 路径
+  metaPath          String?            // meta.json 路径
+  pdfPath           String?            // report.pdf 路径
+  imagesDir         String?            // images/ 目录路径
   caseCount         Int                // 总案例数
   keyCaseCount      Int                // 重点案例数
   typicalCaseCount  Int                // 典型案例数
@@ -281,9 +328,15 @@ model Publication {
 ```
 
 **字段说明：**
+- `slug`：URL slug，唯一，用于访问已发布汇报
+- `version`：发布版本号，支持覆盖发布
+- `isLatest`：是否为最新版本，支持回滚
 - `snapshotPath`：快照存储路径
+- `reportJsonPath`/`aiInsightsPath`/`metaPath`/`pdfPath`/`imagesDir`：具体文件路径
 - `caseCount`/`keyCaseCount`/`typicalCaseCount`：统计信息
 - `totalWaterVolume`：总涉及水量
+
+---
 
 ### 8. knowledge_terms（术语库）
 
@@ -294,11 +347,14 @@ model KnowledgeTerm {
   aliases       String[]            // 别名数组
   definition    String
   category      String?             // 分类：'设备' | '违规行为' | '操作' | '规范'
+  tags          String[]            // 标签数组
   usage         String?             // 使用说明
+  isActive      Boolean  @default(true)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
   @@index([category])
+  @@index([isActive])
   @@map("knowledge_terms")
 }
 ```
@@ -307,6 +363,10 @@ model KnowledgeTerm {
 - `name`：术语名称，唯一
 - `aliases`：别名数组，支持模糊匹配
 - `category`：分类，便于筛选
+- `tags`：标签数组，便于分类和检索
+- `isActive`：是否启用，支持临时禁用
+
+---
 
 ### 9. knowledge_problem_types（问题类型库）
 
@@ -318,9 +378,12 @@ model KnowledgeProblemType {
   typicalExpressions    String[]         // 典型表述
   riskPoints            String[]         // 风险点
   severity              String?          // 'high' | 'medium' | 'low'
+  tags                  String[]         // 标签数组
+  isActive              Boolean  @default(true)
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
 
+  @@index([isActive])
   @@map("knowledge_problem_types")
 }
 ```
@@ -329,6 +392,10 @@ model KnowledgeProblemType {
 - `typicalExpressions`：典型表述数组，供 AI 参考
 - `riskPoints`：风险点数组，供 AI 参考
 - `severity`：严重程度
+- `tags`：标签数组，便于分类和检索
+- `isActive`：是否启用，支持临时禁用
+
+---
 
 ### 10. knowledge_cause_patterns（原因归纳库）
 
@@ -341,10 +408,13 @@ model KnowledgeCausePattern {
   typicalExpressions       String[]           // 典型表述
   caseCharacteristics      String[]           // 案例特征
   formalDescription        String?            // 正式描述
+  tags                     String[]           // 标签数组
+  isActive                 Boolean  @default(true)
   createdAt                DateTime @default(now())
   updatedAt                DateTime @updatedAt
 
   @@index([category])
+  @@index([isActive])
   @@map("knowledge_cause_patterns")
 }
 ```
@@ -353,6 +423,10 @@ model KnowledgeCausePattern {
 - `applicableProblemTypes`：适用问题类型数组
 - `caseCharacteristics`：案例特征数组，用于匹配
 - `formalDescription`：正式表述，供 AI 参考
+- `tags`：标签数组，便于分类和检索
+- `isActive`：是否启用，支持临时禁用
+
+---
 
 ### 11. knowledge_improvement_patterns（整改建议库）
 
@@ -365,10 +439,13 @@ model KnowledgeImprovementPattern {
   specificMeasures         String[]           // 具体措施
   expectedEffect           String?            // 预期效果
   formalDescription        String?            // 正式描述
+  tags                     String[]           // 标签数组
+  isActive                 Boolean  @default(true)
   createdAt                DateTime @default(now())
   updatedAt                DateTime @updatedAt
 
   @@index([category])
+  @@index([isActive])
   @@map("knowledge_improvement_patterns")
 }
 ```
@@ -377,25 +454,31 @@ model KnowledgeImprovementPattern {
 - `specificMeasures`：具体措施数组
 - `expectedEffect`：预期效果
 - `formalDescription`：正式表述，供 AI 参考
+- `tags`：标签数组，便于分类和检索
+- `isActive`：是否启用，支持临时禁用
+
+---
 
 ### 12. feishu_sync_records（飞书同步记录）
 
 ```prisma
 model FeishuSyncRecord {
-  id              String   @id @default(cuid())
-  reportPeriodId  String
-  syncType        String             // 'full' | 'incremental'
-  status          String             // 'success' | 'failed' | 'partial'
-  recordCount     Int                // 同步记录数
-  newCount        Int      @default(0)  // 新增记录数
-  updateCount     Int      @default(0)  // 更新记录数
-  errorMessage    String?            // 错误信息
-  startedAt       DateTime
-  completedAt     DateTime?
-  createdAt       DateTime @default(now())
+  id                String   @id @default(cuid())
+  reportPeriodId    String
+  syncType          String             // 'full' | 'incremental'
+  status            String             // 'success' | 'failed' | 'partial'
+  recordCount       Int                // 同步记录数
+  newCount          Int      @default(0)  // 新增记录数
+  updateCount       Int      @default(0)  // 更新记录数
+  failedCount       Int      @default(0)  // 失败记录数
+  failedRecordIds   String[]           // 失败的飞书记录 ID 列表
+  errorMessage      String?            // 错误信息
+  startedAt         DateTime
+  completedAt       DateTime?
+  createdAt         DateTime @default(now())
 
   // 关联
-  reportPeriod    ReportPeriod @relation(fields: [reportPeriodId], references: [id])
+  reportPeriod      ReportPeriod @relation(fields: [reportPeriodId], references: [id])
 
   @@index([reportPeriodId])
   @@index([status])
@@ -406,7 +489,9 @@ model FeishuSyncRecord {
 **字段说明：**
 - `syncType`：同步类型，全量/增量
 - `status`：同步状态
-- `recordCount`/`newCount`/`updateCount`：同步统计
+- `recordCount`/`newCount`/`updateCount`/`failedCount`：同步统计
+- `failedRecordIds`：失败的飞书记录 ID 列表，便于排查
+- `errorMessage`：错误信息
 - `startedAt`/`completedAt`：同步时间记录
 
 ---
@@ -417,7 +502,7 @@ model FeishuSyncRecord {
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                              report_periods                                  │
 │  ┌─────────────────────────────────────────────────────────────────────┐   │
-│  │ id, period, title, department, year, quarter, status, ...          │   │
+│  │ id, period, title, department, year, quarter, status, isCurrent    │   │
 │  └─────────────────────────────────────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────────────────────────┘
                     │                    │                    │
@@ -428,20 +513,24 @@ model FeishuSyncRecord {
 │  ┌───────────────────────┐  │ │  ┌───────────┐  │ │  ┌───────────────────┐  │
 │  │ id, feishuRecordId,   │  │ │  │ id,       │  │ │  │ id, contentType,  │  │
 │  │ customerName,         │  │ │  │ content   │  │ │  │ content,          │  │
-│  │ problemType,          │  │ │  │ Type,     │  │ │  │ sourceDraftId,    │  │
-│  │ isIncluded,           │  │ │  │ content,  │  │ │  │ confirmedBy, ...  │  │
-│  │ isKeyCase, ...        │  │ │  │ status    │  │ │  └───────────────────┘  │
-│  └───────────────────────┘  │ │  └───────────┘  │ └─────────────────────────┘
-└─────────────────────────────┘ └─────────────────┘
-                    │
-                    ▼
+│  │ problemType,          │  │ │  │ Type,     │  │ │  │ structuredData,   │  │
+│  │ isIncluded,           │  │ │  │ content,  │  │ │  │ sourceDraftId,    │  │
+│  │ sourceData,           │  │ │  │ structured│  │ │  │ confirmedBy, ...  │  │
+│  │ feishuUpdatedAt, ...  │  │ │  │ Data,     │  │ │  └───────────────────┘  │
+│  └───────────────────────┘  │ │  │ caseIds   │  │ └─────────────────────────┘
+└─────────────────────────────┘ │  │ status    │  │
+                    │           │  └───────────┘  │
+                    ▼           └─────────────────┘
 ┌─────────────────────────────┐ ┌─────────────────────────────────────────────┐
 │       case_photos           │ │            publications                      │
 │  ┌───────────────────────┐  │ │  ┌─────────────────────────────────────┐   │
 │  │ id, caseId,           │  │ │  │ id, reportPeriodId, period,         │   │
-│  │ feishuFileKey,        │  │ │  │ snapshotPath, caseCount, ...        │   │
-│  │ url, localPath        │  │ │  └─────────────────────────────────────┘   │
-│  └───────────────────────┘  │ └─────────────────────────────────────────────┘
+│  │ feishuFileKey,        │  │ │  │ slug, version, isLatest,            │   │
+│  │ feishuMediaId,        │  │ │  │ snapshotPath, reportJsonPath,       │   │
+│  │ url, localPath,       │  │ │  │ aiInsightsPath, pdfPath, ...        │   │
+│  │ isSnapshot,           │  │ │  └─────────────────────────────────────┘   │
+│  │ snapshotPath          │  │ └─────────────────────────────────────────────┘
+│  └───────────────────────┘  │
 └─────────────────────────────┘
                     │
                     ▼
@@ -449,6 +538,7 @@ model FeishuSyncRecord {
 │   case_selection_states     │
 │  ┌───────────────────────┐  │
 │  │ id, caseId,           │  │
+│  │ reportPeriodId,       │  │
 │  │ isIncluded,           │  │
 │  │ isKeyCase,            │  │
 │  │ isTypical, ...        │  │
@@ -459,8 +549,9 @@ model FeishuSyncRecord {
 │    knowledge_terms          │ │  knowledge_problem_types     │
 │  ┌───────────────────────┐  │ │  ┌───────────────────────┐  │
 │  │ id, name, aliases,    │  │ │  │ id, name, definition, │  │
-│  │ definition, category  │  │ │  │ typicalExpressions,   │  │
-│  └───────────────────────┘  │ │  │ riskPoints, severity  │  │
+│  │ definition, category, │  │ │  │ typicalExpressions,   │  │
+│  │ tags, isActive        │  │ │  │ riskPoints, severity, │  │
+│  └───────────────────────┘  │ │  │ tags, isActive        │  │
 └─────────────────────────────┘ │  └───────────────────────┘  │
                                 └─────────────────────────────┘
 ┌─────────────────────────────┐ ┌─────────────────────────────┐
@@ -469,9 +560,22 @@ model FeishuSyncRecord {
 │  │ id, category, name,   │  │ │  │ id, category, name,   │  │
 │  │ applicableProblem     │  │ │  │ applicableProblem     │  │
 │  │ Types, typical        │  │ │  │ Types, specific       │  │
-│  │ Expressions, ...      │  │ │  │ Measures, ...         │  │
+│  │ Expressions, tags,    │  │ │  │ Measures, tags,       │  │
+│  │ isActive              │  │ │  │ isActive              │  │
 │  └───────────────────────┘  │ │  └───────────────────────┘  │
 └─────────────────────────────┘ └─────────────────────────────┘
+
+┌─────────────────────────────┐
+│   feishu_sync_records       │
+│  ┌───────────────────────┐  │
+│  │ id, reportPeriodId,   │  │
+│  │ syncType, status,     │  │
+│  │ recordCount,          │  │
+│  │ newCount, updateCount,│  │
+│  │ failedCount,          │  │
+│  │ failedRecordIds, ...  │  │
+│  └───────────────────────┘  │
+└─────────────────────────────┘
 ```
 
 ---
@@ -680,7 +784,8 @@ npx prisma generate
 
 ### 下一步
 
-1. 安装 Prisma 依赖
-2. 创建 `prisma/schema.prisma` 文件
-3. Railway 创建 Postgres 实例
-4. 运行迁移创建表结构
+1. ✅ Schema 审查完成 → [SCHEMA-REVIEW.md](SCHEMA-REVIEW.md)
+2. 安装 Prisma 依赖
+3. 创建 `prisma/schema.prisma` 文件
+4. Railway 创建 Postgres 实例
+5. 运行迁移创建表结构

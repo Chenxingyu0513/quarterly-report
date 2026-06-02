@@ -70,7 +70,7 @@ git push -u origin master
 
 | 变量名 | 值 | 状态 |
 |--------|-----|------|
-| `FEISHU_APP_ID` | cli_aa96b7df4f219bd9 | [ ] |
+| `FEISHU_APP_ID` | （从 .env 文件获取） | [ ] |
 | `FEISHU_APP_SECRET` | （从 .env 文件获取） | [ ] |
 | `FEISHU_APP_TOKEN` | （从 .env 文件获取） | [ ] |
 | `FEISHU_TABLE_ID` | （从 .env 文件获取） | [ ] |
