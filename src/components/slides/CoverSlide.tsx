@@ -21,7 +21,7 @@ export default function CoverSlide() {
           季度汇报
         </p>
 
-        <div className="mt-16 flex items-center gap-10 text-lg text-text-muted reveal" style={{ animationDelay: "120ms" }}>
+        <div className="mt-16 flex items-center gap-10 text-l2 text-text-muted reveal" style={{ animationDelay: "120ms" }}>
           <span className="flex items-center gap-2">
             <span className="font-bold tracking-wider text-text-secondary">汇报期间</span>
             <span>{reportMeta.reportPeriod}</span>

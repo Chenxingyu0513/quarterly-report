@@ -36,7 +36,7 @@ export default function TypicalCaseDetailSlide({ rank }: TypicalCaseDetailSlideP
         <h2 className="section-title">{issue.problemType}</h2>
         <div className="mt-8 flex flex-wrap items-end gap-4">
           <div className="pb-3 text-l4-xs tracking-[0.18em] text-text-muted">影响水量</div>
-          <div className="text-[3.5rem] font-[780] leading-none tracking-[-0.05em] text-warning lg:text-[5.8rem]">
+          <div className="text-display-hero text-warning">
             {getWaterImpactLabel(issue)}
           </div>
         </div>

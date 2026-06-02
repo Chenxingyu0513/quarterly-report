@@ -92,13 +92,13 @@ export default async function PublishedReportPage({ params }: PageProps) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#111214] text-white">
         <div className="text-center">
-          <h1 className="text-2xl font-bold">汇报未找到</h1>
-          <p className="mt-2 text-sm text-white/50">
+          <h1 className="text-l1 font-bold">汇报未找到</h1>
+          <p className="mt-2 text-l4-sm text-white/50">
             未找到期次「{period}」的已发布汇报。
           </p>
           <Link
             href="/reports"
-            className="mt-4 inline-block rounded-lg bg-white/10 px-4 py-2 text-sm hover:bg-white/20"
+            className="mt-4 inline-block rounded-lg bg-white/10 px-4 py-2 text-l4-sm hover:bg-white/20"
           >
             返回汇报列表
           </Link>
@@ -130,14 +130,14 @@ export default async function PublishedReportPage({ params }: PageProps) {
           {/* Left: back link */}
           <Link
             href="/reports"
-            className="flex shrink-0 items-center gap-1 text-xs text-white/50 transition hover:text-white/70 sm:text-sm"
+            className="flex shrink-0 items-center gap-1 text-l4-xs text-white/50 transition hover:text-white/70 sm:text-l4-sm"
           >
             <span className="text-white/30">&larr;</span>
             <span className="hidden sm:inline">归档列表</span>
           </Link>
 
           {/* Center: report info — sm+ only */}
-          <div className="hidden min-w-0 flex-1 items-center justify-center gap-2 text-sm text-white/60 sm:flex">
+          <div className="hidden min-w-0 flex-1 items-center justify-center gap-2 text-l4-sm text-white/60 sm:flex">
             <span className="truncate font-bold text-white/80">{periodStr}</span>
             <span className="shrink-0 text-white/20">|</span>
             <span className="shrink-0">{department}</span>
@@ -154,7 +154,7 @@ export default async function PublishedReportPage({ params }: PageProps) {
             {snapshot.hasPdf && (
               <a
                 href={`/api/reports/${period}/pdf`}
-                className="rounded-md bg-white/5 px-2 py-1 text-[11px] font-bold text-white/50 transition hover:bg-white/10 hover:text-white/70 sm:rounded-lg sm:px-3 sm:py-1.5 sm:text-xs"
+                className="rounded-md bg-white/5 px-2 py-1 text-l4-xs font-bold text-white/50 transition hover:bg-white/10 hover:text-white/70 sm:rounded-lg sm:px-3 sm:py-1.5 sm:text-l4-xs"
               >
                 <span className="sm:hidden">PDF</span>
                 <span className="hidden sm:inline">下载 PDF</span>
@@ -166,7 +166,7 @@ export default async function PublishedReportPage({ params }: PageProps) {
 
         {/* Mobile secondary row — period/dept info visible when center is hidden */}
         <div className="flex items-center justify-center border-t border-white/5 py-1 sm:hidden">
-          <div className="flex items-center gap-2 text-xs text-white/50">
+          <div className="flex items-center gap-2 text-l4-xs text-white/50">
             <span className="font-bold text-white/70">{periodStr}</span>
             <span className="text-white/15">|</span>
             <span>{department}</span>

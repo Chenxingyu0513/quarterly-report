@@ -19,7 +19,7 @@ export default function AgendaSlide() {
       <div className="mt-12 grid grid-cols-2 gap-5 lg:grid-cols-3">
         {agendaItems.map(([num, title, desc], index) => (
           <div key={num} className="panel panel-pad reveal" style={{ animationDelay: `${index * 55}ms` }}>
-            <div className="text-5xl font-bold leading-none tracking-[-0.05em] text-accent/45">{num}</div>
+            <div className="text-display text-accent/45">{num}</div>
             <div className="mt-7 text-l3 text-text-primary">{title}</div>
             <div className="mt-3 text-l4 leading-relaxed text-text-secondary">{desc}</div>
           </div>

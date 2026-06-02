@@ -57,8 +57,8 @@ function PhotoImage({
         }}
       >
         <div className="px-2">
-          <div className="text-xs font-bold text-text-muted">图片加载失败</div>
-          <div className="mt-1 text-[10px] text-text-muted/60">点击重试</div>
+          <div className="text-l4-xs font-bold text-text-muted">图片加载失败</div>
+          <div className="mt-1 text-l4-xs text-text-muted/60">点击重试</div>
         </div>
       </div>
     );
@@ -98,11 +98,11 @@ export default function CasePhotoGallery({ caseId, title, photos = [] }: CasePho
             <div className="w-full max-w-6xl" onClick={(event) => event.stopPropagation()}>
               <div className="mb-4 flex items-center justify-between gap-4">
                 <div>
-                  <div className="text-sm font-bold tracking-[0.18em] text-accent-strong">现场照片</div>
-                  <div className="mt-2 text-3xl font-bold text-text-primary">{title}</div>
+                  <div className="text-l4-sm font-bold tracking-[0.18em] text-accent-strong">现场照片</div>
+                  <div className="mt-2 text-l3-hero font-bold text-text-primary">{title}</div>
                 </div>
                 <button
-                  className="rounded-full border border-border-strong bg-white/6 px-5 py-3 text-base font-bold text-text-secondary transition hover:border-accent hover:text-accent-strong"
+                  className="rounded-full border border-border-strong bg-white/6 px-5 py-3 text-l4 font-bold text-text-secondary transition hover:border-accent hover:text-accent-strong"
                   onClick={() => setActiveIndex(null)}
                   type="button"
                 >
@@ -114,7 +114,7 @@ export default function CasePhotoGallery({ caseId, title, photos = [] }: CasePho
                 {/* 左箭头按钮 */}
                 {photos.length > 1 && (
                   <button
-                    className="absolute left-3 top-1/2 z-10 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full border border-border-strong bg-black/50 text-2xl text-text-secondary transition hover:border-accent hover:text-accent-strong"
+                    className="absolute left-3 top-1/2 z-10 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full border border-border-strong bg-black/50 text-l3-hero text-text-secondary transition hover:border-accent hover:text-accent-strong"
                     onClick={(e) => {
                       e.stopPropagation();
                       setActiveIndex((prev) => (prev !== null ? (prev - 1 + photos.length) % photos.length : 0));
@@ -129,7 +129,7 @@ export default function CasePhotoGallery({ caseId, title, photos = [] }: CasePho
                 {/* 右箭头按钮 */}
                 {photos.length > 1 && (
                   <button
-                    className="absolute right-3 top-1/2 z-10 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full border border-border-strong bg-black/50 text-2xl text-text-secondary transition hover:border-accent hover:text-accent-strong"
+                    className="absolute right-3 top-1/2 z-10 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full border border-border-strong bg-black/50 text-l3-hero text-text-secondary transition hover:border-accent hover:text-accent-strong"
                     onClick={(e) => {
                       e.stopPropagation();
                       setActiveIndex((prev) => (prev !== null ? (prev + 1) % photos.length : 0));
@@ -143,7 +143,7 @@ export default function CasePhotoGallery({ caseId, title, photos = [] }: CasePho
 
                 {/* 图片计数器 */}
                 {photos.length > 1 && (
-                  <div className="absolute right-4 top-4 z-10 rounded-full bg-black/60 px-3 py-1.5 font-mono text-sm font-bold text-text-secondary">
+                  <div className="absolute right-4 top-4 z-10 rounded-full bg-black/60 px-3 py-1.5 font-mono text-l4-sm font-bold text-text-secondary">
                     {activePhotoIndex + 1} / {photos.length}
                   </div>
                 )}
@@ -159,9 +159,9 @@ export default function CasePhotoGallery({ caseId, title, photos = [] }: CasePho
                   ) : (
                     <div className="grid h-[34rem] w-full place-items-center bg-black/20 text-center">
                       <div>
-                        <div className="font-mono text-7xl font-bold text-accent/70">0{activePhotoIndex + 1}</div>
-                        <div className="mt-5 text-3xl font-bold text-text-primary">后端接入后展示原始现场照片</div>
-                        <div className="mt-3 text-xl text-text-muted">案例编号：{caseId}</div>
+                        <div className="font-mono text-display-hero font-bold text-accent/70">0{activePhotoIndex + 1}</div>
+                        <div className="mt-5 text-l3-hero font-bold text-text-primary">后端接入后展示原始现场照片</div>
+                        <div className="mt-3 text-l3 text-text-muted">案例编号：{caseId}</div>
                       </div>
                     </div>
                   )}
@@ -221,8 +221,8 @@ export default function CasePhotoGallery({ caseId, title, photos = [] }: CasePho
     <>
       <div className="panel panel-pad">
         <div className="flex items-center justify-between gap-4">
-          <div className="text-sm font-bold tracking-[0.18em] text-text-muted">现场照片</div>
-          <div className="font-mono text-sm text-text-muted">{photoItems.length} 张</div>
+          <div className="text-l4-sm font-bold tracking-[0.18em] text-text-muted">现场照片</div>
+          <div className="font-mono text-l4-sm text-text-muted">{photoItems.length} 张</div>
         </div>
 
         <div className={gridClass}>
@@ -243,13 +243,13 @@ export default function CasePhotoGallery({ caseId, title, photos = [] }: CasePho
               ) : (
                 <div className="grid h-full place-items-center p-4 text-center">
                   <div>
-                    <div className="font-mono text-2xl font-bold text-accent/70">0{index + 1}</div>
-                    <div className="mt-2 text-base font-bold text-text-muted">{photo}</div>
-                    <div className="mt-2 text-sm text-text-muted/75">点击放大</div>
+                    <div className="font-mono text-l3-hero font-bold text-accent/70">0{index + 1}</div>
+                    <div className="mt-2 text-l4 font-bold text-text-muted">{photo}</div>
+                    <div className="mt-2 text-l4-sm text-text-muted/75">点击放大</div>
                   </div>
                 </div>
               )}
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 to-transparent p-3 text-xs font-bold tracking-[0.14em] text-text-secondary opacity-0 transition group-hover:opacity-100">
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 to-transparent p-3 text-l4-xs font-bold tracking-[0.14em] text-text-secondary opacity-0 transition group-hover:opacity-100">
                 查看大图
               </div>
             </button>

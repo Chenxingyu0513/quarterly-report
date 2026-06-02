@@ -7,7 +7,7 @@ interface PrintButtonProps {
 }
 
 export default function PrintButton({ href }: PrintButtonProps) {
-  const cls = "rounded-md bg-white/5 px-2 py-1 text-[11px] font-bold text-white/50 transition hover:bg-white/10 hover:text-white/70 sm:rounded-lg sm:px-3 sm:py-1.5 sm:text-xs";
+  const cls = "rounded-md bg-white/5 px-2 py-1 text-l4-xs font-bold text-white/50 transition hover:bg-white/10 hover:text-white/70 sm:rounded-lg sm:px-3 sm:py-1.5 sm:text-l4-xs";
 
   if (href) {
     return (

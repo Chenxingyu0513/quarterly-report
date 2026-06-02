@@ -58,13 +58,13 @@ export default async function PublishedPrintPage({ params }: PageProps) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#111214] text-white">
         <div className="text-center">
-          <h1 className="text-2xl font-bold">汇报未找到</h1>
-          <p className="mt-2 text-sm text-white/50">
+          <h1 className="text-l1 font-bold">汇报未找到</h1>
+          <p className="mt-2 text-l4-sm text-white/50">
             未找到期次「{period}」的已发布汇报。
           </p>
           <Link
             href="/reports"
-            className="mt-4 inline-block rounded-lg bg-white/10 px-4 py-2 text-sm hover:bg-white/20"
+            className="mt-4 inline-block rounded-lg bg-white/10 px-4 py-2 text-l4-sm hover:bg-white/20"
           >
             返回汇报列表
           </Link>

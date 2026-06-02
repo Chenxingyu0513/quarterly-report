@@ -119,7 +119,7 @@ export default function CaseSelectionPanel() {
     return (
       <div className="rounded-2xl border border-border-subtle bg-bg-panel p-8 text-center">
         <div className="mx-auto mb-3 h-5 w-5 animate-spin rounded-full border-2 border-accent/30 border-t-accent" />
-        <p className="text-sm text-text-muted">加载案例数据...</p>
+        <p className="text-l4-sm text-text-muted">加载案例数据...</p>
       </div>
     );
   }
@@ -130,8 +130,8 @@ export default function CaseSelectionPanel() {
         <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-bg-panel-strong text-text-muted">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
         </div>
-        <h3 className="text-sm font-bold text-text-primary">暂无案例数据</h3>
-        <p className="mt-1 text-xs text-text-muted">
+        <h3 className="text-l4-sm font-bold text-text-primary">暂无案例数据</h3>
+        <p className="mt-1 text-l4-xs text-text-muted">
           请先完成上方「数据准备」步骤同步案例
         </p>
       </div>
@@ -165,14 +165,14 @@ export default function CaseSelectionPanel() {
           <button
             type="button"
             onClick={() => setAllFiltered(true)}
-            className="rounded-lg bg-accent-soft px-3 py-1.5 text-xs font-bold text-accent-strong transition-all hover:bg-accent hover:text-bg-primary"
+            className="rounded-lg bg-accent-soft px-3 py-1.5 text-l4-xs font-bold text-accent-strong transition-all hover:bg-accent hover:text-bg-primary"
           >
             全部纳入
           </button>
           <button
             type="button"
             onClick={() => setAllFiltered(false)}
-            className="rounded-lg bg-danger-soft px-3 py-1.5 text-xs font-bold text-danger transition-all hover:bg-danger hover:text-white"
+            className="rounded-lg bg-danger-soft px-3 py-1.5 text-l4-xs font-bold text-danger transition-all hover:bg-danger hover:text-white"
           >
             全部排除
           </button>
@@ -180,12 +180,12 @@ export default function CaseSelectionPanel() {
 
         <div className="flex items-center gap-2.5">
           {savedMsg && (
-            <span className={`text-xs font-bold ${savedMsg.includes("失败") ? "text-danger" : "text-accent-strong"}`}>
+            <span className={`text-l4-xs font-bold ${savedMsg.includes("失败") ? "text-danger" : "text-accent-strong"}`}>
               {savedMsg}
             </span>
           )}
           {localInclusion.size > 0 && (
-            <span className="rounded-full bg-warning-soft px-2.5 py-0.5 text-[0.65rem] font-bold text-warning">
+            <span className="rounded-full bg-warning-soft px-2.5 py-0.5 text-l4-xs font-bold text-warning">
               {localInclusion.size} 处未保存
             </span>
           )}
@@ -194,12 +194,12 @@ export default function CaseSelectionPanel() {
             value={reportPeriod}
             onChange={(e) => { setReportPeriod(e.target.value); setSavedMsg(""); }}
             placeholder="汇报期次"
-            className="w-40 rounded-lg border border-border-subtle bg-black/20 px-3.5 py-2 text-sm text-text-primary outline-none transition focus:border-accent"
+            className="w-40 rounded-lg border border-border-subtle bg-black/20 px-3.5 py-2 text-l4-sm text-text-primary outline-none transition focus:border-accent"
           />
           <button
             onClick={handleSave}
             disabled={saving || localInclusion.size === 0}
-            className="rounded-lg bg-accent px-5 py-2 text-sm font-bold text-bg-primary transition-all hover:bg-accent-strong hover:shadow-[0_0_16px_rgba(201,169,110,0.25)] disabled:opacity-40"
+            className="rounded-lg bg-accent px-5 py-2 text-l4-sm font-bold text-bg-primary transition-all hover:bg-accent-strong hover:shadow-[0_0_16px_rgba(201,169,110,0.25)] disabled:opacity-40"
             type="button"
           >
             {saving ? "保存中..." : "保存修改"}
@@ -209,9 +209,9 @@ export default function CaseSelectionPanel() {
 
       {/* Table */}
       <div className="max-h-[55vh] overflow-y-auto ws-scrollbar">
-        <table className="case-table w-full text-sm">
+        <table className="case-table w-full text-l4-sm">
           <thead>
-            <tr className="text-[0.7rem] uppercase tracking-wider text-text-muted">
+            <tr className="text-l4-xs uppercase tracking-wider text-text-muted">
               <th className="px-4 py-3 text-left font-semibold">#</th>
               <th className="px-4 py-3 text-left font-semibold">注册号</th>
               <th className="px-4 py-3 text-left font-semibold">户名</th>
@@ -230,8 +230,8 @@ export default function CaseSelectionPanel() {
                   key={c.id}
                   className={`transition-all ${hasChange ? "bg-warning-soft/40 ring-1 ring-inset ring-warning/20" : "hover:bg-white/[0.03]"}`}
                 >
-                  <td className="px-4 py-2.5 font-mono text-xs text-text-muted">{c.id}</td>
-                  <td className="px-4 py-2.5 font-mono text-xs text-text-secondary">
+                  <td className="px-4 py-2.5 font-mono text-l4-xs text-text-muted">{c.id}</td>
+                  <td className="px-4 py-2.5 font-mono text-l4-xs text-text-secondary">
                     {c.registrationNumber}
                   </td>
                   <td
@@ -240,14 +240,14 @@ export default function CaseSelectionPanel() {
                   >
                     {c.customerName}
                   </td>
-                  <td className="px-4 py-2.5 text-xs text-text-secondary">{c.area}</td>
+                  <td className="px-4 py-2.5 text-l4-xs text-text-secondary">{c.area}</td>
                   <td className="px-4 py-2.5">
-                    <span className="inline-block rounded-full bg-accent-soft px-2.5 py-0.5 text-[0.65rem] font-bold text-accent-strong">
+                    <span className="inline-block rounded-full bg-accent-soft px-2.5 py-0.5 text-l4-xs font-bold text-accent-strong">
                       {c.problemType}
                     </span>
                   </td>
                   <td
-                    className="px-4 py-2.5 text-right font-mono text-xs text-text-secondary"
+                    className="px-4 py-2.5 text-right font-mono text-l4-xs text-text-secondary"
                     style={{ fontVariantNumeric: "tabular-nums" }}
                   >
                     {c.waterVolume != null ? c.waterVolume.toLocaleString() : "—"}
@@ -276,7 +276,7 @@ export default function CaseSelectionPanel() {
       </div>
 
       {/* Footer stats */}
-      <div className="flex items-center justify-between border-t border-border-subtle px-5 py-3 text-sm text-text-muted">
+      <div className="flex items-center justify-between border-t border-border-subtle px-5 py-3 text-l4-sm text-text-muted">
         <span>
           共 {filteredCases.length} 例 · 纳入 {includedCount} 例 · 排除 {filteredCases.length - includedCount} 例
         </span>
@@ -307,7 +307,7 @@ function FilterChip({
     <button
       type="button"
       onClick={onClick}
-      className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-bold transition-all ${
+      className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-l4-sm font-bold transition-all ${
         active
           ? "bg-accent-soft text-accent-strong ring-1 ring-accent/30"
           : "text-text-muted hover:bg-white/[0.05] hover:text-text-secondary"
@@ -315,7 +315,7 @@ function FilterChip({
     >
       {label}
       <span
-        className={`rounded-full px-2 py-0.5 text-xs font-mono ${
+        className={`rounded-full px-2 py-0.5 text-l4-xs font-mono ${
           active ? "bg-accent/20 text-accent-strong" : "bg-bg-panel-strong text-text-muted"
         }`}
       >
@@ -338,7 +338,7 @@ function RadioBtn({
 }) {
   const isInclude = label === "纳入";
   return (
-    <label className="flex cursor-pointer items-center gap-2 text-sm">
+    <label className="flex cursor-pointer items-center gap-2 text-l4-sm">
       <input
         type="radio"
         name={name}

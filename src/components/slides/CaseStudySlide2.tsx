@@ -16,7 +16,7 @@ export default function CaseStudySlide2() {
       <div className="mt-12 grid grid-cols-2 gap-5 lg:grid-cols-4">
         {cases.map((item, index) => (
           <article key={item.id} className="panel panel-pad">
-            <div className="font-mono text-4xl font-bold text-accent/50">0{index + 1}</div>
+            <div className="font-mono text-display-sm text-accent/50">0{index + 1}</div>
             <div className="mt-7">
               <span className="badge">{item.problemType}</span>
             </div>

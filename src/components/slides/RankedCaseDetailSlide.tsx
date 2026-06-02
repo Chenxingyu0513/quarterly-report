@@ -33,7 +33,7 @@ export default function RankedCaseDetailSlide({ rank }: RankedCaseDetailSlidePro
         <h2 className="section-title">{issue.problemType}</h2>
         <div className="mt-8 flex items-end gap-4">
           <div className="pb-4 text-l4-xs tracking-[0.18em] text-text-muted">影响水量</div>
-          <div className="text-[3.5rem] font-[780] leading-none tracking-[-0.06em] text-warning lg:text-[5.8rem]">
+          <div className="text-display-hero text-warning">
             {issue.waterVolume?.toLocaleString()}
           </div>
           <div className="pb-3 text-l3-hero text-text-muted">吨</div>

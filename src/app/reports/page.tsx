@@ -96,29 +96,29 @@ export default async function ReportsIndexPage({ searchParams }: PageProps) {
         {/* ── Hero ─────────────────────────────────────────── */}
         <header className="mb-10">
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            <h1 className="text-l1 font-bold tracking-tight">
               汇报归档
             </h1>
-            <span className="rounded-md bg-white/[0.06] px-2 py-0.5 text-[11px] font-bold tracking-wider text-white/30 uppercase">
+            <span className="rounded-md bg-white/[0.06] px-2 py-0.5 text-l4-xs font-bold tracking-wider text-white/30 uppercase">
               Archive
             </span>
           </div>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/40">
+          <p className="mt-2 max-w-xl text-l4-sm leading-relaxed text-white/40">
             客服区抄收质量工作季度汇报归档。发布后内容冻结，可在线查阅或下载 PDF。
           </p>
 
           {/* ── Global stats ──────────────────────────────── */}
           {allReports.length > 0 && (
-            <div className="mt-6 flex flex-wrap items-baseline gap-x-6 gap-y-1 text-sm">
+            <div className="mt-6 flex flex-wrap items-baseline gap-x-6 gap-y-1 text-l4-sm">
               <div>
-                <span className="text-2xl font-bold tracking-tight text-white">
+                <span className="text-l1 font-bold tracking-tight text-white">
                   {allReports.length}
                 </span>
                 <span className="ml-1 text-white/40">期汇报</span>
               </div>
               <div className="hidden h-4 w-px bg-white/10 sm:block" />
               <div>
-                <span className="text-2xl font-bold tracking-tight text-white">
+                <span className="text-l1 font-bold tracking-tight text-white">
                   {totalCases}
                 </span>
                 <span className="ml-1 text-white/40">例审核</span>
@@ -127,7 +127,7 @@ export default async function ReportsIndexPage({ searchParams }: PageProps) {
                 <>
                   <div className="hidden h-4 w-px bg-white/10 sm:block" />
                   <div>
-                    <span className="text-2xl font-bold tracking-tight text-amber-400/80">
+                    <span className="text-l1 font-bold tracking-tight text-amber-400/80">
                       {totalKeyCases}
                     </span>
                     <span className="ml-1 text-white/40">例重点</span>
@@ -138,7 +138,7 @@ export default async function ReportsIndexPage({ searchParams }: PageProps) {
                 <>
                   <div className="hidden h-4 w-px bg-white/10 sm:block" />
                   <div>
-                    <span className="text-2xl font-bold tracking-tight text-white">
+                    <span className="text-l1 font-bold tracking-tight text-white">
                       {totalWater.toLocaleString()}
                     </span>
                     <span className="ml-1 text-white/40">吨水量</span>
@@ -154,7 +154,7 @@ export default async function ReportsIndexPage({ searchParams }: PageProps) {
           <nav className="mb-8 flex flex-wrap items-center gap-1.5">
             <Link
               href="/reports"
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+              className={`rounded-lg px-3 py-1.5 text-l4-xs font-bold transition ${
                 !filterYear
                   ? "bg-white/15 text-white"
                   : "bg-white/[0.04] text-white/40 hover:bg-white/[0.08] hover:text-white/60"
@@ -166,7 +166,7 @@ export default async function ReportsIndexPage({ searchParams }: PageProps) {
               <Link
                 key={y}
                 href={`/reports?year=${y}`}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                className={`rounded-lg px-3 py-1.5 text-l4-xs font-bold transition ${
                   filterYear === y
                     ? "bg-white/15 text-white"
                     : "bg-white/[0.04] text-white/40 hover:bg-white/[0.08] hover:text-white/60"
@@ -181,7 +181,7 @@ export default async function ReportsIndexPage({ searchParams }: PageProps) {
         {/* ── Empty state ─────────────────────────────────── */}
         {allReports.length === 0 && (
           <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] py-20 text-center">
-            <p className="text-sm text-white/30">暂无已发布汇报</p>
+            <p className="text-l4-sm text-white/30">暂无已发布汇报</p>
           </div>
         )}
 
@@ -191,11 +191,11 @@ export default async function ReportsIndexPage({ searchParams }: PageProps) {
             <section key={year}>
               {/* Year header */}
               <div className="mb-5 flex items-center gap-4">
-                <h2 className="text-sm font-bold tracking-widest text-white/25 uppercase">
+                <h2 className="text-l4-sm font-bold tracking-widest text-white/25 uppercase">
                   {year}
                 </h2>
                 <div className="h-px flex-1 bg-white/[0.06]" />
-                <span className="text-xs text-white/20">
+                <span className="text-l4-xs text-white/20">
                   {reports.length}期
                 </span>
               </div>
@@ -221,23 +221,23 @@ export default async function ReportsIndexPage({ searchParams }: PageProps) {
                         <Link href={`/reports/${report.slug}`} className="min-w-0 flex-1">
                           {/* Period + dept */}
                           <div className="flex items-baseline gap-2">
-                            <h3 className="truncate text-base font-bold text-white/90 group-hover:text-white sm:text-lg">
+                            <h3 className="truncate text-l3-sm font-bold text-white/90 group-hover:text-white">
                               {report.period}
                             </h3>
-                            <span className="shrink-0 text-xs text-white/25">
+                            <span className="shrink-0 text-l4-xs text-white/25">
                               {report.department}
                             </span>
                           </div>
 
                           {/* Date */}
                           {date && (
-                            <p className="mt-0.5 text-xs text-white/30">
+                            <p className="mt-0.5 text-l4-xs text-white/30">
                               {date} 发布
                             </p>
                           )}
 
                           {/* Stats row */}
-                          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
+                          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-l4-xs">
                             <span className="text-white/50">
                               案例{" "}
                               <span className="font-bold text-white/80">
@@ -279,7 +279,7 @@ export default async function ReportsIndexPage({ searchParams }: PageProps) {
                           )}
                           <Link
                             href={`/reports/${report.slug}`}
-                            className="text-xs text-white/30 transition group-hover:text-white/50"
+                            className="text-l4-xs text-white/30 transition group-hover:text-white/50"
                           >
                             查看 &rarr;
                           </Link>

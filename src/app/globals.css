@@ -105,6 +105,28 @@
   line-height: 1.4;
 }
 
+/* ── 展示用字号（装饰性数字、章节编号） ── */
+.text-display-hero {
+  font-size: clamp(3.5rem, 5vw, 5.8rem);
+  font-weight: 780;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.text-display {
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.text-display-sm {
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -374,6 +396,14 @@ body {
   animation: fadeInUp 520ms ease both;
 }
 
+@media print {
+  .reveal {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 /* 溢出保护 */
 .slide-shell {
   overflow-wrap: anywhere;
@@ -550,24 +580,29 @@ body {
   line-height: 1.7;
   color: var(--text-secondary);
   margin-top: 0.6rem;
-  /* 最多 3 行 */
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
 /* Single card: centered and wider */
 .insight-grid-single {
-  max-width: 40rem;
+  max-width: 48rem;
   margin: 0 auto;
 }
 
-/* 3-card layout: equal 3-column, left-aligned */
-.insight-grid-3 {
+/* 3 cards short text: equal 3-column */
+.insight-grid-3-col {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 1rem;
+}
+
+/* 3 cards medium text: 2+1, bottom card spans full width */
+.insight-grid-2-plus-1 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+.insight-grid-2-plus-1 > :last-child {
+  grid-column: 1 / -1;
 }
 
 /* ── 案例概览卡片 ── */
@@ -840,4 +875,93 @@ input[type="radio"].radio-accent:focus-visible {
 
 .ws-scrollbar::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.18);
+}
+
+/* ══════════════════════════════════════════════════════════
+   工作台语义样式
+   ══════════════════════════════════════════════════════════ */
+
+/* ── 区块标签（流程 / 归档 / 工具） ── */
+.ws-section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-strong);
+}
+.ws-section-label::before {
+  content: "";
+  display: inline-block;
+  width: 1.25rem;
+  height: 1px;
+  background: var(--accent);
+  opacity: 0.4;
+}
+
+.ws-section-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* ── 区块容器（带左侧色条） ── */
+.ws-section {
+  border-radius: 1rem;
+  padding: 1.5rem;
+  position: relative;
+}
+.ws-section::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1.5rem;
+  bottom: 1.5rem;
+  width: 3px;
+  border-radius: 999px;
+}
+.ws-section-process {
+  background: rgba(18, 20, 26, 0.6);
+}
+.ws-section-process::before {
+  background: linear-gradient(180deg, var(--accent), rgba(201, 169, 110, 0.2));
+}
+.ws-section-archive {
+  background: rgba(18, 20, 26, 0.35);
+}
+.ws-section-archive::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.03));
+}
+.ws-section-tools {
+  background: rgba(18, 20, 26, 0.25);
+}
+.ws-section-tools::before {
+  background: linear-gradient(180deg, rgba(160, 168, 181, 0.15), rgba(160, 168, 181, 0.03));
+}
+
+/* ── 状态结果摘要 ── */
+.ws-result-summary {
+  margin-top: 0.625rem;
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.ws-result-success {
+  background: rgba(16, 185, 129, 0.12);
+  color: rgba(167, 243, 208, 0.9);
+  border: 1px solid rgba(16, 185, 129, 0.15);
+}
+.ws-result-error {
+  background: rgba(224, 107, 107, 0.1);
+  color: rgba(248, 113, 113, 0.9);
+  border: 1px solid rgba(224, 107, 107, 0.12);
+}
+.ws-result-info {
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-secondary);
+  border: 1px solid rgba(255, 255, 255, 0.04);
 }

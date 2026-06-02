@@ -64,27 +64,27 @@ interface CaseSummary {
 function StatusBadge({ status }: { status: StepStatus["status"] }) {
   if (status === "success") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-3 py-1 text-[0.78rem] font-bold text-emerald-400 ring-1 ring-emerald-500/20">
+      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-3 py-1 text-l4-xs font-bold text-emerald-400 ring-1 ring-emerald-500/20">
         已完成
       </span>
     );
   }
   if (status === "running") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-accent/20 px-3 py-1 text-[0.78rem] font-bold text-accent-strong ring-1 ring-accent/25 animate-pulse">
+      <span className="inline-flex items-center gap-1 rounded-full bg-accent/20 px-3 py-1 text-l4-xs font-bold text-accent-strong ring-1 ring-accent/25 animate-pulse">
         执行中
       </span>
     );
   }
   if (status === "error") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-danger/20 px-3 py-1 text-[0.78rem] font-bold text-danger ring-1 ring-danger/25">
+      <span className="inline-flex items-center gap-1 rounded-full bg-danger/20 px-3 py-1 text-l4-xs font-bold text-danger ring-1 ring-danger/25">
         失败
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] px-3 py-1 text-[0.78rem] font-bold text-text-muted ring-1 ring-white/[0.06]">
+    <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] px-3 py-1 text-l4-xs font-bold text-text-muted ring-1 ring-white/[0.06]">
       未开始
     </span>
   );
@@ -131,16 +131,16 @@ function StepCard({
 
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2.5">
-            <span className="text-[1.1rem] font-bold text-text-primary">{step.title}</span>
+            <span className="text-l3-sm font-bold text-text-primary">{step.title}</span>
             <StatusBadge status={step.status} />
           </div>
-          <div className="mt-0.5 text-[0.85rem] leading-relaxed text-text-secondary">
+          <div className="mt-0.5 text-l4-sm leading-relaxed text-text-secondary">
             {step.description}
           </div>
 
           {/* Result summary — shown for all states */}
           {step.details && (
-            <div className={`mt-2.5 rounded-lg px-3.5 py-3 text-[0.85rem] font-medium leading-relaxed ${
+            <div className={`mt-2.5 rounded-lg px-3.5 py-3 text-l4-sm font-medium leading-relaxed ${
               isDone
                 ? "bg-emerald-500/15 text-emerald-300/90 ring-1 ring-emerald-500/20"
                 : isError
@@ -152,7 +152,7 @@ function StepCard({
             </div>
           )}
           {step.error && !step.details && (
-            <div className="mt-2.5 rounded-lg bg-danger/10 px-3.5 py-3 text-[0.85rem] font-medium text-danger/90 ring-1 ring-danger/15">
+            <div className="mt-2.5 rounded-lg bg-danger/10 px-3.5 py-3 text-l4-sm font-medium text-danger/90 ring-1 ring-danger/15">
               <span className="mr-1.5">✗</span>{step.error}
             </div>
           )}
@@ -162,7 +162,7 @@ function StepCard({
           {hasChildren && onToggle && (
             <button
               onClick={onToggle}
-              className={`rounded-lg px-4 py-2 text-[0.9rem] font-bold transition-all ${
+              className={`rounded-lg px-4 py-2 text-l4 font-bold transition-all ${
                 expanded
                   ? "border border-accent/30 text-accent-strong bg-accent-soft"
                   : "bg-accent text-bg-primary hover:bg-accent-strong hover:shadow-[0_0_16px_rgba(201,169,110,0.25)]"
@@ -177,7 +177,7 @@ function StepCard({
               <button
                 onClick={onExecute}
                 disabled={isRunning}
-                className={`rounded-lg px-4 py-2 text-[0.9rem] font-bold transition-all disabled:opacity-50 ${
+                className={`rounded-lg px-4 py-2 text-l4 font-bold transition-all disabled:opacity-50 ${
                   isDone
                     ? "border border-border-subtle text-text-muted hover:border-border-strong hover:text-text-secondary"
                     : "bg-accent text-bg-primary hover:bg-accent-strong hover:shadow-[0_0_16px_rgba(201,169,110,0.25)]"
@@ -189,7 +189,7 @@ function StepCard({
               {isError && (
                 <button
                   onClick={onExecute}
-                  className="rounded-lg border border-danger/30 px-4 py-2 text-[0.85rem] font-bold text-danger transition hover:bg-danger-soft"
+                  className="rounded-lg border border-danger/30 px-4 py-2 text-l4-sm font-bold text-danger transition hover:bg-danger-soft"
                   type="button"
                 >
                   重试
@@ -524,7 +524,7 @@ export default function WorkstationPage() {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-bg-primary">
-        <span className="text-[0.95rem] text-text-muted">加载中...</span>
+        <span className="text-l4 text-text-muted">加载中...</span>
       </div>
     );
   }
@@ -550,10 +550,10 @@ export default function WorkstationPage() {
           <div className="flex items-start justify-between gap-4">
             <div>
               <div className="section-kicker">工作台</div>
-              <h1 className="text-[2.2rem] font-bold leading-tight tracking-tight text-text-primary">
+              <h1 className="text-l1 font-bold leading-tight tracking-tight text-text-primary">
                 汇报生成工作台
               </h1>
-              <p className="mt-2 max-w-lg text-[0.95rem] leading-relaxed text-text-secondary">
+              <p className="mt-2 max-w-lg text-l4 leading-relaxed text-text-secondary">
                 按步骤完成季度汇报准备 — 数据同步、案例筛选、AI 辅助生成、预览发布
               </p>
             </div>
@@ -581,15 +581,12 @@ export default function WorkstationPage() {
         </div>
 
         {/* ── A. 本期汇报准备 ── */}
-        <section className="mb-10 rounded-2xl bg-bg-panel/40 p-6">
+        <section className="ws-section ws-section-process mb-10">
           <div className="mb-4 flex items-center gap-3">
-            <span className="inline-flex items-center gap-2 text-[0.78rem] font-bold uppercase tracking-[0.14em] text-accent-strong">
-              <span className="inline-block h-px w-5 bg-accent/40" />
-              流程
-            </span>
-            <h2 className="text-[1.15rem] font-bold text-text-primary">本期汇报准备</h2>
+            <span className="ws-section-label">流程</span>
+            <h2 className="ws-section-title">本期汇报准备</h2>
             <div className="h-px flex-1 bg-border-subtle" />
-            <span className="text-[0.85rem] font-medium text-text-muted">{completedSteps}/{steps.length}</span>
+            <span className="text-l4-sm font-medium text-text-muted">{completedSteps}/{steps.length}</span>
           </div>
 
           <div className="space-y-3">
@@ -615,13 +612,13 @@ export default function WorkstationPage() {
             <div className="mt-4 space-y-2 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-5 py-4">
               <div className="flex items-center gap-3">
                 <span className="inline-block h-2 w-2 rounded-full bg-emerald-400" />
-                <span className="text-[0.95rem] font-bold text-emerald-300">本期汇报已冻结发布</span>
+                <span className="text-l4 font-bold text-emerald-300">本期汇报已冻结发布</span>
                 {publishedAt && (
-                  <span className="text-[0.85rem] text-text-muted">{publishedAt}</span>
+                  <span className="text-l4-sm text-text-muted">{publishedAt}</span>
                 )}
               </div>
               <div className="flex items-center gap-4 pl-5">
-                <div className="text-[0.9rem] text-text-secondary">
+                <div className="text-l4 text-text-secondary">
                   只读地址：
                   <Link
                     href={`/reports/${publishedSlug}`}
@@ -634,7 +631,7 @@ export default function WorkstationPage() {
                 <Link
                   href={`/reports/${publishedSlug}`}
                   target="_blank"
-                  className="rounded-lg bg-emerald-500/20 px-3 py-1.5 text-[0.85rem] font-bold text-emerald-300 transition hover:bg-emerald-500/30"
+                  className="rounded-lg bg-emerald-500/20 px-3 py-1.5 text-l4-sm font-bold text-emerald-300 transition hover:bg-emerald-500/30"
                 >
                   打开本期 →
                 </Link>
@@ -644,16 +641,13 @@ export default function WorkstationPage() {
         </section>
 
         {/* ── B. 归档管理 ── */}
-        <section className="mb-10 rounded-2xl bg-bg-panel/25 p-6">
+        <section className="ws-section ws-section-archive mb-10">
           <div className="mb-4 flex items-center gap-3">
-            <span className="inline-flex items-center gap-2 text-[0.78rem] font-bold uppercase tracking-[0.14em] text-accent-strong">
-              <span className="inline-block h-px w-5 bg-accent/40" />
-              归档
-            </span>
-            <h2 className="text-[1.15rem] font-bold text-text-primary">归档管理</h2>
+            <span className="ws-section-label">归档</span>
+            <h2 className="ws-section-title">归档管理</h2>
             <div className="h-px flex-1 bg-border-subtle" />
             {archive && archive.publishedCount > 0 && (
-              <span className="text-[0.85rem] font-medium text-text-muted">
+              <span className="text-l4-sm font-medium text-text-muted">
                 已发布 {archive.publishedCount} 期
               </span>
             )}
@@ -662,7 +656,7 @@ export default function WorkstationPage() {
           {hasPublished && lastPublish ? (
             <div className="rounded-xl border border-border-subtle bg-bg-panel p-5">
               {/* Last publish info */}
-              <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.85rem] text-text-muted">
+              <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-l4-sm text-text-muted">
                 <span>
                   最近发布：<span className="font-semibold text-text-primary">{lastPublish.period}</span>
                 </span>
@@ -686,7 +680,7 @@ export default function WorkstationPage() {
                   <Link
                     href={lastPublish.reportUrl}
                     target="_blank"
-                    className="inline-flex items-center gap-2 rounded-lg bg-accent/10 px-4 py-2 text-[0.9rem] font-bold text-accent-strong transition hover:bg-accent/20"
+                    className="inline-flex items-center gap-2 rounded-lg bg-accent/10 px-4 py-2 text-l4 font-bold text-accent-strong transition hover:bg-accent/20"
                   >
                     查看归档
                   </Link>
@@ -694,7 +688,7 @@ export default function WorkstationPage() {
                 {lastPublish.slug && (
                   <Link
                     href={`/api/reports/${lastPublish.slug}/pdf`}
-                    className="inline-flex items-center gap-2 rounded-lg border border-border-subtle px-4 py-2 text-[0.9rem] font-bold text-text-secondary transition hover:border-border-strong hover:text-text-primary"
+                    className="inline-flex items-center gap-2 rounded-lg border border-border-subtle px-4 py-2 text-l4 font-bold text-text-secondary transition hover:border-border-strong hover:text-text-primary"
                   >
                     下载 PDF
                   </Link>
@@ -702,7 +696,7 @@ export default function WorkstationPage() {
                 {lastPublish.slug && (
                   <Link
                     href={`/reports/${lastPublish.slug}/print`}
-                    className="inline-flex items-center gap-2 rounded-lg border border-border-subtle px-4 py-2 text-[0.9rem] font-bold text-text-secondary transition hover:border-border-strong hover:text-text-primary"
+                    className="inline-flex items-center gap-2 rounded-lg border border-border-subtle px-4 py-2 text-l4 font-bold text-text-secondary transition hover:border-border-strong hover:text-text-primary"
                   >
                     打印版
                   </Link>
@@ -710,7 +704,7 @@ export default function WorkstationPage() {
                 {lastPublish.slug && (
                   <Link
                     href="/reports"
-                    className="inline-flex items-center gap-2 rounded-lg border border-border-subtle px-4 py-2 text-[0.9rem] font-bold text-text-secondary transition hover:border-border-strong hover:text-text-primary"
+                    className="inline-flex items-center gap-2 rounded-lg border border-border-subtle px-4 py-2 text-l4 font-bold text-text-secondary transition hover:border-border-strong hover:text-text-primary"
                   >
                     全部归档
                   </Link>
@@ -719,7 +713,7 @@ export default function WorkstationPage() {
                   <button
                     type="button"
                     onClick={handleRollback}
-                    className="inline-flex items-center gap-2 rounded-lg border border-warning/20 px-4 py-2 text-[0.9rem] font-bold text-warning transition hover:bg-warning-soft"
+                    className="inline-flex items-center gap-2 rounded-lg border border-warning/20 px-4 py-2 text-l4 font-bold text-warning transition hover:bg-warning-soft"
                   >
                     回滚上一版
                   </button>
@@ -727,20 +721,17 @@ export default function WorkstationPage() {
               </div>
             </div>
           ) : (
-            <div className="rounded-xl border border-dashed border-border-subtle bg-bg-panel/50 px-5 py-8 text-center text-[0.9rem] text-text-muted">
+            <div className="rounded-xl border border-dashed border-border-subtle bg-bg-panel/50 px-5 py-8 text-center text-l4 text-text-muted">
               尚无已发布内容。完成上方流程后发布即可在此管理归档。
             </div>
           )}
         </section>
 
         {/* ── C. 辅助工具 ── */}
-        <section className="mb-10 rounded-2xl bg-bg-panel/30 p-6">
+        <section className="ws-section ws-section-tools mb-10">
           <div className="mb-4 flex items-center gap-3">
-            <span className="inline-flex items-center gap-2 text-[0.78rem] font-bold uppercase tracking-[0.14em] text-accent-strong">
-              <span className="inline-block h-px w-5 bg-accent/40" />
-              工具
-            </span>
-            <h2 className="text-[1.15rem] font-bold text-text-primary">辅助工具</h2>
+            <span className="ws-section-label">工具</span>
+            <h2 className="ws-section-title">辅助工具</h2>
             <div className="h-px flex-1 bg-border-subtle" />
           </div>
 
@@ -748,9 +739,9 @@ export default function WorkstationPage() {
             <Link
               href="/presentation"
               target="_blank"
-              className="group flex items-center gap-2.5 rounded-xl border border-border-subtle bg-bg-panel px-5 py-3 text-[0.9rem] text-text-secondary transition-all hover:border-accent/30 hover:bg-accent-soft hover:text-accent-strong"
+              className="group flex items-center gap-2.5 rounded-xl border border-border-subtle bg-bg-panel px-5 py-3 text-l4 text-text-secondary transition-all hover:border-accent/30 hover:bg-accent-soft hover:text-accent-strong"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-accent-soft text-[0.7rem] font-bold text-accent-strong transition group-hover:bg-accent group-hover:text-bg-primary">
+              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-accent-soft text-l4-xs font-bold text-accent-strong transition group-hover:bg-accent group-hover:text-bg-primary">
                 ▸
               </span>
               演示稿预览
@@ -758,9 +749,9 @@ export default function WorkstationPage() {
             <Link
               href="/ai-review"
               target="_blank"
-              className="group flex items-center gap-2.5 rounded-xl border border-border-subtle bg-bg-panel px-5 py-3 text-[0.9rem] text-text-secondary transition-all hover:border-accent/30 hover:bg-accent-soft hover:text-accent-strong"
+              className="group flex items-center gap-2.5 rounded-xl border border-border-subtle bg-bg-panel px-5 py-3 text-l4 text-text-secondary transition-all hover:border-accent/30 hover:bg-accent-soft hover:text-accent-strong"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-accent-soft text-[0.7rem] font-bold text-accent-strong transition group-hover:bg-accent group-hover:text-bg-primary">
+              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-accent-soft text-l4-xs font-bold text-accent-strong transition group-hover:bg-accent group-hover:text-bg-primary">
                 ▸
               </span>
               AI 内容编辑
@@ -769,9 +760,9 @@ export default function WorkstationPage() {
               type="button"
               onClick={handleCheckImages}
               disabled={imageCheckRunning}
-              className="group flex items-center gap-2.5 rounded-xl border border-border-subtle bg-bg-panel px-5 py-3 text-[0.9rem] text-text-secondary transition-all hover:border-accent/30 hover:bg-accent-soft hover:text-accent-strong disabled:opacity-50"
+              className="group flex items-center gap-2.5 rounded-xl border border-border-subtle bg-bg-panel px-5 py-3 text-l4 text-text-secondary transition-all hover:border-accent/30 hover:bg-accent-soft hover:text-accent-strong disabled:opacity-50"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-accent-soft text-[0.7rem] font-bold text-accent-strong transition group-hover:bg-accent group-hover:text-bg-primary">
+              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-accent-soft text-l4-xs font-bold text-accent-strong transition group-hover:bg-accent group-hover:text-bg-primary">
                 {imageCheckRunning ? "…" : "🔍"}
               </span>
               图片诊断
@@ -779,7 +770,7 @@ export default function WorkstationPage() {
           </div>
 
           {imageCheckResult && (
-            <div className="mt-3 rounded-lg border border-border-subtle bg-bg-panel px-4 py-2.5 text-[0.85rem] text-text-secondary">
+            <div className="mt-3 rounded-lg border border-border-subtle bg-bg-panel px-4 py-2.5 text-l4-sm text-text-secondary">
               图片诊断结果：{imageCheckResult}
             </div>
           )}
