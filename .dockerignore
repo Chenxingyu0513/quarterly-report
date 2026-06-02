@@ -1,0 +1,40 @@
+# Dependencies
+node_modules
+npm-debug.log*
+
+# Next.js build
+.next
+
+# Git
+.git
+.gitignore
+
+# Environment files (will be set via Railway)
+.env
+.env.local
+.env.*.local
+
+# Documentation
+docs
+*.md
+!README.md
+
+# Development files
+.claude
+*.bat
+
+# Artifacts (not needed for production)
+artifacts
+
+# Data directory (will be mounted as persistent volume)
+data/published-reports
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
