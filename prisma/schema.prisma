@@ -1,0 +1,211 @@
+generator client {
+  provider = "prisma-client"
+  output   = "./generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── 汇报期次 ────────────────────────────────────────────────
+
+model ReportPeriod {
+  id          String    @id @default(cuid())
+  period      String    @unique // '2026-q1'
+  title       String? // '2026年第一季度汇报'
+  department  String? // '客服区'
+  year        Int // 2026
+  quarter     Int // 1
+  status      String    @default("draft") // 'draft' | 'published' | 'archived'
+  isCurrent   Boolean   @default(false) // 是否为当前编辑期次
+  publishedAt DateTime?
+  publishedBy String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // 关联
+  cases               Case[]
+  publications        Publication[]
+  aiDrafts            AiDraft[]
+  aiConfirmedInsights AiConfirmedInsight[]
+  syncRecords         FeishuSyncRecord[]
+
+  @@map("report_periods")
+}
+
+// ─── 案例主表 ────────────────────────────────────────────────
+
+model Case {
+  id                String    @id @default(cuid())
+  feishuRecordId    String? // 飞书记录 ID
+  reportPeriodId    String
+  customerName      String
+  customerNo        String? // 客户编号
+  area              String? // 区域
+  problemType       String // 问题类型
+  description       String? // 问题描述
+  waterVolume       Float? // 涉及水量
+  waterVolumeStatus String? // 'quantified' | 'unquantified' | 'not_applicable'
+  sortOrder         Int       @default(0) // 排序顺序
+  sourceData        Json? // 飞书原始数据 JSON
+  feishuUpdatedAt   DateTime? // 飞书记录最后更新时间
+  syncedAt          DateTime? // 最后同步时间
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  // 关联
+  reportPeriod    ReportPeriod         @relation(fields: [reportPeriodId], references: [id])
+  photos          CasePhoto[]
+  selectionStates CaseSelectionState[]
+
+  @@unique([feishuRecordId, reportPeriodId])
+  @@unique([id, reportPeriodId]) // 复合唯一：供 CaseSelectionState 复合外键引用，保证期次一致
+  @@index([reportPeriodId])
+  @@index([problemType])
+  @@map("cases")
+}
+
+// ─── 案例图片 ────────────────────────────────────────────────
+
+model CasePhoto {
+  id            String   @id @default(cuid())
+  caseId        String
+  feishuFileKey String? // 飞书文件 key
+  feishuMediaId String? // 飞书 media_id
+  url           String? // 飞书图片 URL
+  localPath     String? // 本地存储路径
+  isSnapshot    Boolean  @default(false) // 是否为发布快照图
+  snapshotPath  String? // 快照存储路径
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+
+  // 关联
+  case Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@index([caseId])
+  @@map("case_photos")
+}
+
+// ─── 案例选择状态 ─────────────────────────────────────────────
+
+model CaseSelectionState {
+  id             String   @id @default(cuid())
+  caseId         String
+  reportPeriodId String
+  isIncluded     Boolean  @default(true)
+  isKeyCase      Boolean  @default(false)
+  isTypical      Boolean  @default(false)
+  reason         String? // 选择/排除原因
+  changedBy      String? // 操作人
+  changedAt      DateTime @default(now())
+
+  // 关联 — 复合外键保证 reportPeriodId 与 Case 一致
+  case         Case         @relation(fields: [caseId, reportPeriodId], references: [id, reportPeriodId], onDelete: Cascade)
+
+  @@unique([caseId, reportPeriodId])
+  @@map("case_selection_states")
+}
+
+// ─── AI 初稿 ─────────────────────────────────────────────────
+
+model AiDraft {
+  id             String   @id @default(cuid())
+  reportPeriodId String
+  contentType    String // 'chapter5' | 'chapter6' | 'summary'
+  content        String // AI 生成的内容
+  structuredData Json? // 结构化数据（rootCauses、improvements 等）
+  caseIds        String[] // 生成时使用的案例 ID 列表
+  model          String? // 使用的 AI 模型
+  promptVersion  String? // prompt 版本
+  status         String   @default("draft") // 'draft' | 'rejected'
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // 关联
+  reportPeriod       ReportPeriod        @relation(fields: [reportPeriodId], references: [id])
+  confirmedInsights  AiConfirmedInsight[]
+
+  @@index([reportPeriodId])
+  @@index([contentType])
+  @@map("ai_drafts")
+}
+
+// ─── 正式确认内容 ─────────────────────────────────────────────
+
+model AiConfirmedInsight {
+  id             String   @id @default(cuid())
+  reportPeriodId String
+  contentType    String // 'chapter5' | 'chapter6' | 'summary'
+  content        String // 确认后的内容
+  structuredData Json? // 结构化数据
+  sourceDraftId  String? // 来源草稿 ID
+  confirmedBy    String? // 确认人
+  confirmedAt    DateTime @default(now())
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // 关联
+  reportPeriod ReportPeriod @relation(fields: [reportPeriodId], references: [id])
+  sourceDraft  AiDraft?     @relation(fields: [sourceDraftId], references: [id], onDelete: SetNull)
+
+  @@unique([reportPeriodId, contentType])
+  @@index([reportPeriodId])
+  @@map("ai_confirmed_insights")
+}
+
+// ─── 发布记录 ─────────────────────────────────────────────────
+
+model Publication {
+  id               String   @id @default(cuid())
+  reportPeriodId   String
+  period           String // '2026-q1'
+  slug             String // '2026-q1'
+  version          Int      @default(1)
+  isLatest         Boolean  @default(true)
+  snapshotPath     String // 'data/published-reports/2026-q1'
+  reportJsonPath   String? // report.json 路径
+  aiInsightsPath   String? // ai-insights.json 路径
+  metaPath         String? // meta.json 路径
+  pdfPath          String? // report.pdf 路径
+  imagesDir        String? // images/ 目录路径
+  caseCount        Int // 总案例数
+  keyCaseCount     Int // 重点案例数
+  typicalCaseCount Int // 典型案例数
+  totalWaterVolume Float? // 总涉及水量
+  publishedAt      DateTime @default(now())
+  publishedBy      String? // 发布人
+  createdAt        DateTime @default(now())
+
+  // 关联
+  reportPeriod ReportPeriod @relation(fields: [reportPeriodId], references: [id])
+
+  @@unique([slug, version])
+  @@index([reportPeriodId])
+  @@index([period])
+  @@map("publications")
+}
+
+// ─── 飞书同步记录 ─────────────────────────────────────────────
+
+model FeishuSyncRecord {
+  id              String    @id @default(cuid())
+  reportPeriodId  String
+  syncType        String // 'full' | 'incremental'
+  status          String // 'success' | 'failed' | 'partial'
+  recordCount     Int // 同步记录数
+  newCount        Int       @default(0) // 新增记录数
+  updateCount     Int       @default(0) // 更新记录数
+  failedCount     Int       @default(0) // 失败记录数
+  failedRecordIds String[] // 失败的飞书记录 ID 列表
+  errorMessage    String? // 错误信息
+  startedAt       DateTime
+  completedAt     DateTime?
+  createdAt       DateTime  @default(now())
+
+  // 关联
+  reportPeriod ReportPeriod @relation(fields: [reportPeriodId], references: [id])
+
+  @@index([reportPeriodId])
+  @@index([status])
+  @@map("feishu_sync_records")
+}

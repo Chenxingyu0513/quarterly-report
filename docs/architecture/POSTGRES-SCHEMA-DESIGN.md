@@ -101,7 +101,6 @@ model ReportPeriod {
   // 关联
   cases         Case[]
   publications  Publication[]
-  selectionStates CaseSelectionState[]
   aiDrafts      AiDraft[]
   aiConfirmedInsights AiConfirmedInsight[]
   syncRecords   FeishuSyncRecord[]
@@ -132,9 +131,6 @@ model Case {
   description       String?            // 问题描述
   waterVolume       Float?             // 涉及水量
   waterVolumeStatus String?            // 水量状态：'quantified' | 'unquantified' | 'not_applicable'
-  isIncluded        Boolean  @default(true)   // 是否纳入报告
-  isKeyCase         Boolean  @default(false)  // 是否重点案例
-  isTypical         Boolean  @default(false)  // 是否典型案例
   sortOrder         Int      @default(0)      // 排序顺序
   sourceData        Json?              // 飞书原始数据 JSON
   feishuUpdatedAt   DateTime?          // 飞书记录最后更新时间
@@ -148,8 +144,8 @@ model Case {
   selectionStates   CaseSelectionState[]
 
   @@unique([feishuRecordId, reportPeriodId])
+  @@unique([id, reportPeriodId]) // 复合唯一：供 CaseSelectionState 复合外键引用，保证期次一致
   @@index([reportPeriodId])
-  @@index([isIncluded])
   @@index([problemType])
   @@map("cases")
 }
@@ -157,11 +153,12 @@ model Case {
 
 **字段说明：**
 - `feishuRecordId`：飞书记录 ID，用于同步，与 `reportPeriodId` 组成复合唯一
-- `isIncluded`/`isKeyCase`/`isTypical`：案例状态标记
 - `waterVolumeStatus`：水量状态分类
 - `sourceData`：飞书原始数据 JSON，便于追溯
 - `feishuUpdatedAt`：飞书记录最后更新时间，用于增量同步
 - `syncedAt`：最后同步时间，用于判断是否需要更新
+
+> **设计决策：** 选择状态（isIncluded/isKeyCase/isTypical）仅保留在 `case_selection_states` 表，Case 表不冗余。详见 case_selection_states 章节说明。
 
 ---
 
@@ -211,9 +208,8 @@ model CaseSelectionState {
   changedBy       String?            // 操作人
   changedAt       DateTime @default(now())
 
-  // 关联
-  case            Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
-  reportPeriod    ReportPeriod @relation(fields: [reportPeriodId], references: [id])
+  // 关联 — 复合外键保证 reportPeriodId 与 Case 一致
+  case            Case @relation(fields: [caseId, reportPeriodId], references: [id, reportPeriodId], onDelete: Cascade)
 
   @@unique([caseId, reportPeriodId])
   @@map("case_selection_states")
@@ -222,9 +218,12 @@ model CaseSelectionState {
 
 **字段说明：**
 - 按 `(caseId, reportPeriodId)` 复合唯一，支持同一案例在不同期次有不同状态
+- 复合外键 `(caseId, reportPeriodId)` → `cases(id, reportPeriodId)`，数据库层强制选择状态的期次与 Case 一致，杜绝跨期次串表
 - `reason`：选择或排除的原因
 - `changedBy`：操作人标识
 - `changedAt`：操作时间
+
+> **设计决策：** `isIncluded`/`isKeyCase`/`isTypical` 是本表专属职责，Case 表不冗余这三个字段。CaseSelectionState 是选择状态的唯一正式来源（source of truth）。
 
 ---
 
@@ -245,7 +244,8 @@ model AiDraft {
   updatedAt       DateTime @updatedAt
 
   // 关联
-  reportPeriod    ReportPeriod @relation(fields: [reportPeriodId], references: [id])
+  reportPeriod       ReportPeriod        @relation(fields: [reportPeriodId], references: [id])
+  confirmedInsights  AiConfirmedInsight[]
 
   @@index([reportPeriodId])
   @@index([contentType])
@@ -279,6 +279,7 @@ model AiConfirmedInsight {
 
   // 关联
   reportPeriod    ReportPeriod @relation(fields: [reportPeriodId], references: [id])
+  sourceDraft     AiDraft?    @relation(fields: [sourceDraftId], references: [id], onDelete: SetNull)
 
   @@unique([reportPeriodId, contentType])
   @@index([reportPeriodId])
@@ -288,7 +289,7 @@ model AiConfirmedInsight {
 
 **字段说明：**
 - `structuredData`：结构化数据，存储 rootCauses、improvements 等
-- `sourceDraftId`：来源草稿 ID，追溯来源
+- `sourceDraftId`：来源草稿 ID，外键关联 `ai_drafts.id`，删除草稿时置空（SetNull）
 - `confirmedBy`/`confirmedAt`：确认操作记录
 - 唯一约束：每个期次每种类型只有一个确认版本
 
@@ -301,7 +302,7 @@ model Publication {
   id                String   @id @default(cuid())
   reportPeriodId    String
   period            String             // '2026-q1'
-  slug              String   @unique   // '2026-q1'
+  slug              String             // '2026-q1'
   version           Int      @default(1)
   isLatest          Boolean  @default(true)
   snapshotPath      String             // 'data/published-reports/2026-q1'
@@ -321,6 +322,7 @@ model Publication {
   // 关联
   reportPeriod      ReportPeriod @relation(fields: [reportPeriodId], references: [id])
 
+  @@unique([slug, version])
   @@index([reportPeriodId])
   @@index([period])
   @@map("publications")
@@ -328,9 +330,9 @@ model Publication {
 ```
 
 **字段说明：**
-- `slug`：URL slug，唯一，用于访问已发布汇报
-- `version`：发布版本号，支持覆盖发布
-- `isLatest`：是否为最新版本，支持回滚
+- `slug`：URL slug，与 `version` 组成复合唯一，支持同一期次多次发布
+- `version`：发布版本号，支持覆盖发布和回滚
+- `isLatest`：是否为最新版本，由应用层保证同一 slug 只有一条 latest
 - `snapshotPath`：快照存储路径
 - `reportJsonPath`/`aiInsightsPath`/`metaPath`/`pdfPath`/`imagesDir`：具体文件路径
 - `caseCount`/`keyCaseCount`/`typicalCaseCount`：统计信息

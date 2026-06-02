@@ -47,6 +47,9 @@ preview-*.png
 slide-*.png
 review-screenshots/
 
+# Prisma generated client
+prisma/generated/
+
 # customer master data (contains real customer info)
 data/customer-master.csv
 
