@@ -29,6 +29,15 @@ export const isPublicArchive = !!process.env.VERCEL;
 | 打印按钮 | 隐藏 |
 | 现场图片区域 | 显示降级文案："当前公开版仅提供文字归档，现场图片未公开展示。" |
 
+## Vercel 部署文件排除
+
+Vercel 公开归档部署会排除 PDF 和现场图片大文件（通过 `.vercelignore`）：
+
+- `data/published-reports/*/images/` — 现场图片（约 91MB）
+- `data/published-reports/*/*.pdf` — PDF 文件（约 135MB）
+
+公开站仅展示文字、统计数据、图表和 AI 洞察。
+
 ## 本地模拟命令
 
 ```bash
