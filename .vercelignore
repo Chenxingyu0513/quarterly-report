@@ -1,0 +1,13 @@
+# 大文件排除（超过 Vercel 100MB 限制）
+data/published-reports/*/images/
+data/published-reports/*/*.pdf
+
+# 备份和临时目录
+data/published-reports/.bak-*/
+data/published-reports/.tmp-*/
+
+# 客户主数据
+data/customer-master.csv
+
+# Git
+.git
