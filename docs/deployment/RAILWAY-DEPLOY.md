@@ -291,6 +291,57 @@ Railway 按使用量计费：
 
 ---
 
+## 十、Railway Postgres 扩展（未来）
+
+### 何时需要 Postgres
+
+当项目需要以下功能时，应接入 Railway Postgres：
+
+- 飞书数据同步到正式数据库
+- 案例审核状态管理（纳入/排除）
+- AI 内容版本管理（草稿/确认）
+- 发布记录管理
+- 知识库存储
+
+### Railway Postgres 优势
+
+- ✅ 一键创建，无需管理服务器
+- ✅ 自动备份，数据安全
+- ✅ 与 Railway 应用内网连接，延迟低
+- ✅ 按使用量计费，适合低流量应用
+
+### 接入步骤
+
+1. 在 Railway 项目中点击 **New** → **Database** → **PostgreSQL**
+2. 获取 `DATABASE_URL` 环境变量
+3. 在应用中配置 Prisma/Drizzle ORM
+4. 运行 migration 创建表结构
+5. 修改应用代码读写 Postgres
+
+### 环境变量
+
+```
+DATABASE_URL=postgresql://user:password@host:port/database
+```
+
+### 成本
+
+Railway Postgres 按使用量计费：
+
+| 资源 | 免费额度 | 超出费用 |
+|------|---------|---------|
+| 存储 | 1 GB | $0.25/GB/月 |
+| 连接数 | 10 | $0.01/连接/月 |
+| 备份 | 自动 | 免费 |
+
+对于低流量的汇报系统，预计月费用在 $0-5 之间。
+
+### 详细设计
+
+详见 [DATA-ARCHITECTURE.md](../architecture/DATA-ARCHITECTURE.md)
+
+---
+
 ## 十、回滚方案
 
 如果部署出现问题：

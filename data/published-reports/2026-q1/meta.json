@@ -1,0 +1,12 @@
+{
+  "period": "2026年第一季度",
+  "slug": "2026-q1",
+  "department": "质控部门",
+  "publishedAt": "2026-06-02T08:58:37.547Z",
+  "stats": {
+    "total": 23,
+    "keyCases": 8,
+    "typicalCases": 15,
+    "totalWaterVolume": 31050
+  }
+}

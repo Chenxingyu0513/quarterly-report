@@ -1,0 +1,39 @@
+{
+  "name": "quarterly-report",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "pdf": "node scripts/generate-pdf.mjs",
+    "sync": "node scripts/sync-feishu.mjs",
+    "sync:customers": "node scripts/export-customers-oracle.mjs",
+    "prepare-report": "node scripts/prepare-report.mjs",
+    "check:feishu-schema": "node scripts/check-feishu-schema.mjs",
+    "check:images": "node scripts/check-images.mjs",
+    "screenshot": "node scripts/screenshot.mjs"
+  },
+  "dependencies": {
+    "@inquirer/prompts": "^7.5.0",
+    "@phosphor-icons/react": "^2.1.10",
+    "motion": "^12.40.0",
+    "next": "16.2.6",
+    "oracledb": "^6.10.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "recharts": "^3.8.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.6",
+    "playwright": "^1.60.0",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}
