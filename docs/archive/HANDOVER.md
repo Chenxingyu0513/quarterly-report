@@ -19,11 +19,11 @@
 - `docs/` — 文档（设计规格、QA、部署指南等）
 
 ## 数据流
-1. 飞书多维表格 → `/api/workstation/sync` → `src/data/quality-issues.ts`
-2. 工作台选择案例 → `src/data/report-meta.ts`
-3. AI 生成 → `/api/workstation/generate-ai-draft` → `src/data/ai-insights.ts`（草稿）
-4. AI 确认 → `/ai-review` 页面 → 写入正式内容
-5. 发布 → `/api/workstation/publish` → `data/published-reports/[slug]/`（report.json + ai-insights.json + meta.json）
+1. 飞书多维表格 → `/api/workstation/sync` → `src/data/quality-issues.ts`（案例原始数据）
+2. 工作台选择案例 → `src/data/report-meta.ts`（期次、部门、纳入/排除状态）
+3. AI 初稿生成 → `/api/workstation/generate-ai-draft` → `src/data/ai-insights-draft.ts`（草稿数据源）
+4. AI 内容确认 → `/ai-review` 页面编辑 → 写入 `src/data/ai-insights.ts`（正式 AI 内容）
+5. 发布 → `/api/workstation/publish` → 从正式 AI 内容和纳入案例生成快照 → `data/published-reports/[slug]/`（report.json + ai-insights.json + meta.json + images/ + report.pdf）
 6. PDF → `/api/reports/[slug]/pdf` → Playwright 渲染
 
 ## 环境变量（.env）
@@ -32,6 +32,8 @@
 - `FEISHU_TABLE_ID` — 多维表格 table_id
 - `DEEPSEEK_API_KEY` — DeepSeek API 密钥
 - `WORKSTATION_PASSWORD` — 工作台访问密码
+- `AUTH_SECRET` — Cookie 签名密钥（生产环境必须）
+- `PUBLISH_BASE_URL` — 公网访问地址（生产环境必须，用于 PDF 生成）
 
 ## 常见操作
 

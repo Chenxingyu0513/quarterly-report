@@ -48,6 +48,9 @@
 - [architecture/DATA-ARCHITECTURE.md](architecture/DATA-ARCHITECTURE.md)
   - 数据架构设计（分层、职责边界、演进路线）
 
+- [architecture/POSTGRES-SCHEMA-DESIGN.md](architecture/POSTGRES-SCHEMA-DESIGN.md)
+  - Postgres Schema 设计（表结构、字段、迁移策略）
+
 - [architecture/KNOWLEDGE-BASE-DESIGN.md](architecture/KNOWLEDGE-BASE-DESIGN.md)
   - 知识库设计（内容、结构、AI 调用）
 

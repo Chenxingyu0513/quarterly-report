@@ -44,10 +44,10 @@
 
 | 文件 | 说明 |
 |------|------|
-| `docs/RAILWAY-DEPLOY.md` | 完整的 Railway 部署指南 |
-| `docs/DEPLOY-CHECKLIST.md` | 部署执行清单（可打印） |
-| `docs/PATH-VERIFICATION.md` | 路径校验报告 |
-| `docs/PRODUCTION-DEPLOY.md` | 公网部署方案（含 Railway 和传统服务器） |
+| `docs/deployment/RAILWAY-DEPLOY.md` | 完整的 Railway 部署指南 |
+| `docs/deployment/DEPLOY-CHECKLIST.md` | 部署执行清单（可打印） |
+| `docs/deployment/PATH-VERIFICATION.md` | 路径校验报告 |
+| `docs/deployment/PRODUCTION-DEPLOY.md` | 公网部署方案（含 Railway 和传统服务器） |
 
 ### 工具脚本
 
@@ -146,7 +146,7 @@ git push -u origin master
 
 ### 步骤 3：在 Railway 部署
 
-按 `docs/DEPLOY-CHECKLIST.md` 执行：
+按 `docs/deployment/DEPLOY-CHECKLIST.md` 执行：
 
 1. 创建 Railway 项目
 2. 配置环境变量
@@ -157,7 +157,7 @@ git push -u origin master
 
 ### 步骤 4：验证部署
 
-按 `docs/DEPLOY-CHECKLIST.md` 中的验证清单逐项检查。
+按 `docs/deployment/DEPLOY-CHECKLIST.md` 中的验证清单逐项检查。
 
 ---
 

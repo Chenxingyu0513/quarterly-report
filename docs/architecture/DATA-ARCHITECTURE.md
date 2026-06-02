@@ -250,6 +250,8 @@ Postgres: publications 表记录发布
 
 ## 五、Postgres Schema 设计（草案）
 
+> 详细的表结构设计请参考 [POSTGRES-SCHEMA-DESIGN.md](POSTGRES-SCHEMA-DESIGN.md)
+
 ### 核心表
 
 #### 1. cases（案例主数据）
@@ -577,8 +579,8 @@ CREATE TABLE knowledge_improvements (
 
 ### 下一步
 
-1. 设计详细的 Postgres Schema
-2. 选择 ORM 工具（Prisma/Drizzle）
+1. ✅ 设计详细的 Postgres Schema → [POSTGRES-SCHEMA-DESIGN.md](POSTGRES-SCHEMA-DESIGN.md)
+2. ✅ 选择 ORM 工具 → Prisma
 3. 创建 migration 脚本
 4. 在 Railway 创建 Postgres 实例
 5. 开始第一阶段迁移
