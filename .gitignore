@@ -61,3 +61,5 @@ data/published-reports/.bak-*/
 
 # 归档快照：忽略发布临时目录
 data/published-reports/.tmp-*/
+
+.vercel
