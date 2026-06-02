@@ -1,0 +1,325 @@
+# Railway 部署指南
+
+> 使用 Railway + Docker + Persistent Volume 部署季度汇报系统
+
+---
+
+## 一、为什么选择 Railway
+
+### 不适合 Vercel 的原因
+
+| 问题 | 说明 |
+|------|------|
+| 文件系统持久化 | Vercel Serverless 是只读文件系统，无法保存发布快照 |
+| Playwright 支持 | Vercel 对浏览器自动化支持有限，PDF 生成可能失败 |
+| 长期运行进程 | Vercel 是函数即服务，不适合需要持久状态的应用 |
+
+### Railway 的优势
+
+- ✅ 持久卷（Persistent Volume）支持
+- ✅ 自定义域名 + 自动 SSL
+- ✅ Docker 部署，完全控制运行环境
+- ✅ 按使用量计费，适合低流量应用
+- ✅ 内置健康检查和自动重启
+
+---
+
+## 二、部署前准备
+
+### 1. 推送代码到 GitHub
+
+```bash
+cd quarterly-report
+
+# 添加远程仓库（替换为你的 GitHub 仓库地址）
+git remote add origin https://github.com/YOUR_USERNAME/quarterly-report.git
+
+# 推送代码
+git push -u origin master
+```
+
+### 2. 环境变量准备
+
+在 Railway 中需要配置以下环境变量：
+
+**必须配置：**
+
+| 变量 | 说明 | 示例 |
+|------|------|------|
+| `WORKSTATION_PASSWORD` | 工作台登录口令 | `777777` |
+| `AUTH_SECRET` | Cookie 签名密钥 | `Fm5yDfZLa39bH9OaU` |
+| `PUBLISH_BASE_URL` | 公网访问地址 | `https://your-app.up.railway.app` |
+
+**按需配置：**
+
+| 变量 | 说明 | 何时需要 |
+|------|------|---------|
+| `FEISHU_APP_ID` | 飞书应用 ID | 数据同步 |
+| `FEISHU_APP_SECRET` | 飞书应用密钥 | 数据同步 |
+| `FEISHU_APP_TOKEN` | 多维表格 token | 数据同步 |
+| `FEISHU_TABLE_ID` | 多维表格 ID | 数据同步 |
+| `DEEPSEEK_API_KEY` | DeepSeek API 密钥 | AI 生成 |
+
+---
+
+## 三、Railway 部署步骤
+
+### 步骤 1：创建 Railway 项目
+
+1. 访问 [railway.app](https://railway.app)
+2. 使用 GitHub 账号登录
+3. 点击 **New Project** → **Deploy from GitHub repo**
+4. 选择 `quarterly-report` 仓库
+5. Railway 会自动检测 `railway.json` 并开始构建
+
+### 步骤 2：配置环境变量
+
+1. 在项目页面点击 **Variables** 标签
+2. 添加所有必须的环境变量
+3. 保存后 Railway 会自动重新部署
+
+### 步骤 3：挂载 Persistent Volume
+
+1. 在项目页面点击 **Settings** → **Volumes**
+2. 点击 **Mount Volume**
+3. 配置：
+   - **Mount Path**: `/app/data/published-reports`
+   - **Size**: 1 GB（根据需要调整）
+4. 保存后 Railway 会自动重新部署
+
+### 步骤 4：获取公网域名
+
+1. 在项目页面点击 **Settings** → **Networking**
+2. 点击 **Generate Domain**
+3. 获得类似 `your-app.up.railway.app` 的域名
+4. 将此域名更新到环境变量 `PUBLISH_BASE_URL`
+
+### 步骤 5：等待部署完成
+
+1. 在 **Deployments** 标签查看构建日志
+2. 首次部署可能需要 5-10 分钟（安装 Playwright 浏览器）
+3. 部署成功后会显示绿色状态
+
+---
+
+## 四、部署后验证清单
+
+### 基础访问
+
+- [ ] `https://your-app.up.railway.app/reports` 可正常打开
+- [ ] `https://your-app.up.railway.app/login` 可正常打开
+
+### 登录与内部访问
+
+- [ ] 输入 `WORKSTATION_PASSWORD` 可正常登录
+- [ ] `https://your-app.up.railway.app/` 工作台可访问
+- [ ] `https://your-app.up.railway.app/presentation` 演示预览可访问
+- [ ] `https://your-app.up.railway.app/ai-review` AI 编辑可访问
+
+### 公开归档页
+
+- [ ] `https://your-app.up.railway.app/reports/2026-q1` 可正常打开
+- [ ] 不登录也能查看已发布汇报
+- [ ] 已发布页图片正常显示
+
+### PDF 下载
+
+- [ ] PDF 下载按钮可用
+- [ ] 下载的 PDF 文件内容完整
+
+### 持久化验证
+
+- [ ] 发布新的汇报后，重启服务
+- [ ] 重启后已发布汇报仍然存在
+- [ ] 图片和 PDF 文件在重启后仍然可访问
+
+---
+
+## 五、故障排查
+
+### 1. 构建失败
+
+**问题：** Playwright 安装失败
+
+**解决：** 检查 Dockerfile 是否正确安装了系统依赖。Railway 的构建环境可能需要额外的包。
+
+```bash
+# 查看构建日志
+railway logs
+```
+
+### 2. 启动失败
+
+**问题：** 端口绑定失败
+
+**解决：** 确保 `next.config.ts` 中 `hostname` 设置为 `0.0.0.0`，且 `PORT` 环境变量为 `3000`。
+
+### 3. 持久卷不生效
+
+**问题：** 重启后数据丢失
+
+**解决：** 检查 Volume 挂载路径是否为 `/app/data/published-reports`。在容器内验证：
+
+```bash
+# 进入容器
+railway shell
+
+# 检查目录
+ls -la /app/data/published-reports/
+```
+
+### 4. PDF 生成失败
+
+**问题：** Playwright 浏览器无法启动
+
+**解决：** 确保 Dockerfile 安装了所有必要的系统依赖。检查日志：
+
+```bash
+railway logs --tail
+```
+
+### 5. 环境变量未生效
+
+**问题：** 配置的环境变量不生效
+
+**解决：** 在 Railway 控制台检查变量是否正确添加。重启服务后生效。
+
+---
+
+## 六、自定义域名（可选）
+
+### 步骤 1：添加自定义域名
+
+1. 在 Railway 项目 **Settings** → **Networking**
+2. 点击 **Custom Domain**
+3. 输入你的域名（如 `reports.your-domain.com`）
+
+### 步骤 2：配置 DNS
+
+在你的域名服务商添加 CNAME 记录：
+
+```
+reports.your-domain.com  →  your-app.up.railway.app
+```
+
+### 步骤 3：更新环境变量
+
+将 `PUBLISH_BASE_URL` 更新为自定义域名：
+
+```
+PUBLISH_BASE_URL=https://reports.your-domain.com
+```
+
+Railway 会自动为自定义域名申请 SSL 证书。
+
+---
+
+## 七、监控与维护
+
+### 查看日志
+
+```bash
+# 安装 Railway CLI
+npm install -g @railway/cli
+
+# 登录
+railway login
+
+# 查看日志
+railway logs
+```
+
+### 重新部署
+
+```bash
+# 推送代码触发自动部署
+git push origin master
+
+# 或手动触发
+railway up
+```
+
+### 备份数据
+
+```bash
+# 进入容器
+railway shell
+
+# 打包数据
+tar -czf /tmp/backup.tar.gz /app/data/published-reports/
+
+# 复制到本地（需要 Railway CLI）
+railway connect
+```
+
+---
+
+## 八、成本说明
+
+Railway 按使用量计费：
+
+| 资源 | 免费额度 | 超出费用 |
+|------|---------|---------|
+| vCPU | 500 小时/月 | $0.000463/分钟 |
+| 内存 | 512 MB | $0.000231/分钟 |
+| 存储 | 1 GB | $0.000231/分钟 |
+| 带宽 | 100 GB | $0.10/GB |
+
+对于低流量的汇报系统，预计月费用在 $5-15 之间。
+
+---
+
+## 九、后续优化
+
+1. **自定义域名**：接入正式域名，提升专业性
+2. **CDN 加速**：使用 Cloudflare 缓存静态资源
+3. **监控告警**：配置 Railway 的 Webhook 通知
+4. **自动备份**：定时备份持久卷数据
+5. **多环境**：创建 staging 环境用于测试
+
+---
+
+## 十、回滚方案
+
+如果部署出现问题：
+
+1. **代码回滚**：在 Railway 控制台选择之前的 Deployment 重新部署
+2. **环境变量回滚**：恢复之前的环境变量配置
+3. **Volume 回滚**：Volume 数据不会随代码回滚，需要手动处理
+
+---
+
+## 附录：部署结构图
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                        Railway                               │
+│  ┌─────────────────────────────────────────────────────────┐│
+│  │  Docker Container                                       ││
+│  │  ┌─────────────────────────────────────────────────┐   ││
+│  │  │  Next.js (standalone)                            │   ││
+│  │  │  - Port: 3000                                    │   ││
+│  │  │  - Playwright (PDF generation)                   │   ││
+│  │  └─────────────────────────────────────────────────┘   ││
+│  │                                                         ││
+│  │  ┌─────────────────────────────────────────────────┐   ││
+│  │  │  Persistent Volume                               │   ││
+│  │  │  /app/data/published-reports/                    │   ││
+│  │  │  - 2026-q1/                                      │   ││
+│  │  │    ├── report.json                               │   ││
+│  │  │    ├── ai-insights.json                          │   ││
+│  │  │    ├── meta.json                                 │   ││
+│  │  │    ├── images/                                   │   ││
+│  │  │    └── report.pdf                                │   ││
+│  │  └─────────────────────────────────────────────────┘   ││
+│  └─────────────────────────────────────────────────────────┘│
+│                           │                                  │
+│                           ▼                                  │
+│  ┌─────────────────────────────────────────────────────────┐│
+│  │  Railway Network                                        ││
+│  │  - Auto SSL (https://your-app.up.railway.app)           ││
+│  │  - Health Check (/reports)                              ││
+│  │  - Auto Restart on Failure                              ││
+│  └─────────────────────────────────────────────────────────┘│
+└─────────────────────────────────────────────────────────────┘
+```
