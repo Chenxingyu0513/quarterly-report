@@ -40,14 +40,26 @@ git push -u origin master
 
 ### 2. 环境变量准备
 
+**⚠️ 安全警告：** 由于开发过程中密钥已暴露，部署前必须重新生成。
+
+运行以下命令生成新的密钥：
+
+```bash
+# Windows PowerShell
+.\scripts\generate-secrets.ps1
+
+# Linux/Mac
+bash scripts/generate-secrets.sh
+```
+
 在 Railway 中需要配置以下环境变量：
 
 **必须配置：**
 
 | 变量 | 说明 | 示例 |
 |------|------|------|
-| `WORKSTATION_PASSWORD` | 工作台登录口令 | `777777` |
-| `AUTH_SECRET` | Cookie 签名密钥 | `Fm5yDfZLa39bH9OaU` |
+| `WORKSTATION_PASSWORD` | 工作台登录口令 | `<your-strong-password>` |
+| `AUTH_SECRET` | Cookie 签名密钥 | `<openssl rand -hex 32>` |
 | `PUBLISH_BASE_URL` | 公网访问地址 | `https://your-app.up.railway.app` |
 
 **按需配置：**
