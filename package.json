@@ -9,7 +9,7 @@
     "lint": "eslint",
     "pdf": "node scripts/generate-pdf.mjs",
     "sync": "node scripts/sync-feishu.mjs",
-    "sync:customers": "node scripts/export-customers-oracle.mjs",
+    "sync:customers": "node scripts/archive/export-customers-oracle.mjs",
     "prepare-report": "node scripts/prepare-report.mjs",
     "check:feishu-schema": "node scripts/check-feishu-schema.mjs",
     "check:images": "node scripts/check-images.mjs",
