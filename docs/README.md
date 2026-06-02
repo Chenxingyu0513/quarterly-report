@@ -60,6 +60,9 @@
 - [architecture/VERCEL-PUBLIC-ARCHIVE-DESIGN.md](architecture/VERCEL-PUBLIC-ARCHIVE-DESIGN.md)
   - Vercel 公开归档站模式设计（本地生成，云端展示）
 
+- [public-archive-mode.md](public-archive-mode.md)
+  - 公开归档模式使用说明（触发条件、路由规则、本地模拟）
+
 ### 配置指南
 
 - [setup/feishu-sync.md](setup/feishu-sync.md)
