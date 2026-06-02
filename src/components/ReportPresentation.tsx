@@ -19,13 +19,14 @@ interface ReportPresentationProps {
   data: ReportData;
   badge?: React.ReactNode;
   navOffset?: boolean;
+  isPublicArchive?: boolean;
 }
 
-export default function ReportPresentation({ data, badge, navOffset }: ReportPresentationProps) {
+export default function ReportPresentation({ data, badge, navOffset, isPublicArchive }: ReportPresentationProps) {
   const keyCaseCount = data.includedIssues.filter((i) => i.isKeyCase).length;
 
   return (
-    <ReportDataProvider data={data}>
+    <ReportDataProvider data={data} isPublicArchive={isPublicArchive}>
       <div className="relative">
         {badge && <div className="fixed right-4 top-4 z-50">{badge}</div>}
         <Presentation navOffset={navOffset}>

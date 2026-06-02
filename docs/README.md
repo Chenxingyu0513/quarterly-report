@@ -57,6 +57,9 @@
 - [architecture/SCHEMA-REVIEW.md](architecture/SCHEMA-REVIEW.md)
   - Postgres Schema 实现前审查报告
 
+- [architecture/VERCEL-PUBLIC-ARCHIVE-DESIGN.md](architecture/VERCEL-PUBLIC-ARCHIVE-DESIGN.md)
+  - Vercel 公开归档站模式设计（本地生成，云端展示）
+
 ### 配置指南
 
 - [setup/feishu-sync.md](setup/feishu-sync.md)
@@ -108,7 +111,8 @@ docs/
 │   ├── DATA-ARCHITECTURE.md    # 数据架构设计
 │   ├── POSTGRES-SCHEMA-DESIGN.md # Postgres Schema 设计
 │   ├── SCHEMA-REVIEW.md        # Schema 实现前审查报告
-│   └── KNOWLEDGE-BASE-DESIGN.md # 知识库设计
+│   ├── KNOWLEDGE-BASE-DESIGN.md # 知识库设计
+│   └── VERCEL-PUBLIC-ARCHIVE-DESIGN.md # Vercel 公开归档站设计
 ├── setup/                       # 配置指南
 │   └── feishu-sync.md          # 飞书同步配置
 ├── qa/                          # 质量保证

@@ -5,6 +5,7 @@ import Link from "next/link";
 import ReportPresentation from "@/components/ReportPresentation";
 import PrintButton from "@/components/PrintButton";
 import type { ReportData } from "@/data/report-context";
+import { isPublicArchive } from "@/lib/archive-config";
 
 interface PageProps {
   params: Promise<{ period: string }>;
@@ -151,7 +152,7 @@ export default async function PublishedReportPage({ params }: PageProps) {
 
           {/* Right: actions */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            {snapshot.hasPdf && (
+            {!isPublicArchive && snapshot.hasPdf && (
               <a
                 href={`/api/reports/${period}/pdf`}
                 className="rounded-md bg-white/5 px-2 py-1 text-l4-xs font-bold text-white/50 transition hover:bg-white/10 hover:text-white/70 sm:rounded-lg sm:px-3 sm:py-1.5 sm:text-l4-xs"
@@ -160,7 +161,7 @@ export default async function PublishedReportPage({ params }: PageProps) {
                 <span className="hidden sm:inline">下载 PDF</span>
               </a>
             )}
-            <PrintButton href={`/reports/${period}/print`} />
+            {!isPublicArchive && <PrintButton href={`/reports/${period}/print`} />}
           </div>
         </div>
 
@@ -222,7 +223,7 @@ export default async function PublishedReportPage({ params }: PageProps) {
       ` }} />
 
       {/* Presentation with nav offset */}
-      <ReportPresentation data={snapshot.report} navOffset />
+      <ReportPresentation data={snapshot.report} navOffset isPublicArchive={isPublicArchive} />
     </div>
   );
 }

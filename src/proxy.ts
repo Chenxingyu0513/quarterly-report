@@ -86,10 +86,51 @@ async function verifyCookie(cookieValue: string, authSecret: string, passwordHas
   return true;
 }
 
+const isPublicArchive = !!process.env.VERCEL;
+
+// 公开归档模式下禁用的页面路由 → 重定向到 /reports
+const ARCHIVE_BLOCKED_PAGES: Record<string, string> = {
+  "/": "/reports",
+  "/ai-review": "/reports",
+  "/presentation": "/reports",
+};
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isDev = process.env.NODE_ENV === "development";
   const password = process.env.WORKSTATION_PASSWORD;
+
+  // ── 公开归档模式：仅保留 /reports 和 /reports/[slug] ──
+  if (isPublicArchive) {
+    // 禁用工作台页面 → 重定向到 /reports
+    if (ARCHIVE_BLOCKED_PAGES[pathname]) {
+      return NextResponse.redirect(new URL(ARCHIVE_BLOCKED_PAGES[pathname], request.url));
+    }
+
+    // 禁用打印页 → 重定向到 /reports/[slug]
+    const printMatch = pathname.match(/^\/reports\/([^/]+)\/print$/);
+    if (printMatch) {
+      return NextResponse.redirect(new URL(`/reports/${printMatch[1]}`, request.url));
+    }
+
+    // 禁用所有 API → 返回 404
+    if (pathname.startsWith("/api/")) {
+      return new NextResponse(
+        JSON.stringify({ error: "Not available" }),
+        { status: 404, headers: { "Content-Type": "application/json; charset=utf-8" } },
+      );
+    }
+
+    // 允许 /reports 和 /reports/[slug]
+    if (pathname === "/reports" || pathname.startsWith("/reports/")) {
+      return NextResponse.next();
+    }
+
+    // 其他路径 → 重定向到 /reports
+    return NextResponse.redirect(new URL("/reports", request.url));
+  }
+
+  // ── 非公开归档模式：正常认证逻辑 ──
 
   // Public routes — always accessible
   if (isPublicRoute(pathname)) {
@@ -136,6 +177,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico).*)",
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico|css|js|woff|woff2|ttf|eot)$).*)",
   ],
 };

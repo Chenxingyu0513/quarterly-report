@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
-import { useReportData } from "@/data/report-context";
+import { useReportData, useIsPublicArchive } from "@/data/report-context";
 
 interface CasePhotoGalleryProps {
   caseId: number;
@@ -80,7 +80,45 @@ function PhotoImage({
 
 export default function CasePhotoGallery({ caseId, title, photos = [] }: CasePhotoGalleryProps) {
   const { printMode } = useReportData();
+  const isPublicArchive = useIsPublicArchive();
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (activeIndex === null) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setActiveIndex(null);
+      }
+      if (event.key === "ArrowLeft" && photos.length > 1) {
+        setActiveIndex((prev) => (prev !== null ? (prev - 1 + photos.length) % photos.length : 0));
+      }
+      if (event.key === "ArrowRight" && photos.length > 1) {
+        setActiveIndex((prev) => (prev !== null ? (prev + 1) % photos.length : 0));
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown, { capture: true });
+    return () => window.removeEventListener("keydown", handleKeyDown, { capture: true });
+  }, [activeIndex, photos.length]);
+
+  // 公开归档模式：不加载图片，显示明确降级文案
+  if (isPublicArchive) {
+    return (
+      <div className="panel panel-pad">
+        <div className="flex items-center justify-between gap-4">
+          <div className="text-l4-sm font-bold tracking-[0.18em] text-text-muted">现场照片</div>
+          <div className="font-mono text-l4-sm text-text-muted">{photos.length} 张</div>
+        </div>
+        <div className="mt-5 grid h-48 place-items-center rounded-2xl border border-dashed border-border-strong bg-black/10">
+          <div className="px-6 text-center">
+            <div className="text-l4-sm font-bold text-text-muted">当前公开版仅提供文字归档，现场图片未公开展示。</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
   const photoItems = photos.length > 0 ? photos : placeholderPhotos;
   const activePhoto = activeIndex === null ? null : photoItems[activeIndex];
   const activePhotoIndex = activeIndex ?? 0;
@@ -189,27 +227,6 @@ export default function CasePhotoGallery({ caseId, title, photos = [] }: CasePho
           document.body,
         )
       : null;
-
-  useEffect(() => {
-    if (activeIndex === null) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        setActiveIndex(null);
-      }
-      // 左右箭头切换照片
-      if (event.key === "ArrowLeft" && photos.length > 1) {
-        setActiveIndex((prev) => (prev !== null ? (prev - 1 + photos.length) % photos.length : 0));
-      }
-      if (event.key === "ArrowRight" && photos.length > 1) {
-        setActiveIndex((prev) => (prev !== null ? (prev + 1) % photos.length : 0));
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown, { capture: true });
-    return () => window.removeEventListener("keydown", handleKeyDown, { capture: true });
-  }, [activeIndex, photos.length]);
 
   // 根据照片数量决定布局
   const gridClass =

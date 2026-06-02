@@ -52,3 +52,12 @@ data/customer-master.csv
 
 # superpowers skill framework
 .superpowers
+
+# 归档快照：忽略图片目录（公开归档站第一版不提供图片）
+data/published-reports/*/images/
+
+# 归档快照：忽略备份目录
+data/published-reports/.bak-*/
+
+# 归档快照：忽略发布临时目录
+data/published-reports/.tmp-*/

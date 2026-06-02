@@ -47,19 +47,26 @@ export interface ReportData {
 
 // ── Context ───────────────────────────────────────────────
 
-const ReportDataContext = createContext<ReportData | null>(null);
+interface ReportDataContextValue {
+  data: ReportData;
+  isPublicArchive?: boolean;
+}
+
+const ReportDataContext = createContext<ReportDataContextValue | null>(null);
 
 // ── Provider ──────────────────────────────────────────────
 
 export function ReportDataProvider({
   data,
+  isPublicArchive,
   children,
 }: {
   data: ReportData;
+  isPublicArchive?: boolean;
   children: ReactNode;
 }) {
   return (
-    <ReportDataContext.Provider value={data}>
+    <ReportDataContext.Provider value={{ data, isPublicArchive }}>
       {children}
     </ReportDataContext.Provider>
   );
@@ -69,7 +76,7 @@ export function ReportDataProvider({
 
 export function useReportData(): ReportData {
   const ctx = useContext(ReportDataContext);
-  if (ctx) return ctx;
+  if (ctx) return ctx.data;
 
   // Fallback: no provider — load from static modules (for backwards compatibility)
   // This path should only be hit in development or by components outside any provider
@@ -77,4 +84,10 @@ export function useReportData(): ReportData {
     "useReportData() must be used within a <ReportDataProvider>. " +
     "If you see this error, the page is not wrapping slides in a provider.",
   );
+}
+
+/** 获取当前是否为公开归档模式（仅在 ReportDataProvider 内可用） */
+export function useIsPublicArchive(): boolean {
+  const ctx = useContext(ReportDataContext);
+  return ctx?.isPublicArchive ?? false;
 }

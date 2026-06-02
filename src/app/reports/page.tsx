@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import Link from "next/link";
 import PdfDownloadButton from "@/components/PdfDownloadButton";
+import { isPublicArchive } from "@/lib/archive-config";
 
 export const metadata = {
   title: "已发布汇报归档",
@@ -274,7 +275,7 @@ export default async function ReportsIndexPage({ searchParams }: PageProps) {
 
                         {/* Right: actions — outside Link */}
                         <div className="flex shrink-0 items-center gap-2 pt-0.5">
-                          {report.hasPdf && (
+                          {!isPublicArchive && report.hasPdf && (
                             <PdfDownloadButton href={`/api/reports/${report.slug}/pdf`} />
                           )}
                           <Link
