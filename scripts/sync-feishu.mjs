@@ -40,6 +40,8 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { getTenantToken, fetchFields, fetchRecords, validateFields } from "./lib/feishu-schema.mjs";
+import { syncToPostgres, verifySyncConsistency } from "./lib/sync-to-postgres.mjs";
+import { closePrisma } from "./lib/prisma-client.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, "..");
@@ -554,6 +556,64 @@ async function main() {
   fs.writeFileSync(OUTPUT_PATH, tsContent, "utf-8");
   console.log(`已生成: ${OUTPUT_PATH}`);
 
+  // ─── Postgres 双写 ──────────────────────────────────────────
+  // 解析期次信息：从飞书数据中提取年份和季度
+  const reportPeriodStr = issues[0]?.reportPeriod || "2026年第一季度";
+  const yearMatch = reportPeriodStr.match(/(\d{4})/);
+  const quarterMatch = reportPeriodStr.match(/第([一二三四])季度/);
+  const year = yearMatch ? parseInt(yearMatch[1]) : new Date().getFullYear();
+  const quarterMap = { "一": 1, "二": 2, "三": 3, "四": 4 };
+  const quarter = quarterMatch ? quarterMap[quarterMatch[1]] : Math.ceil((new Date().getMonth() + 1) / 3);
+  const period = `${year}-q${quarter}`;
+  const periodTitle = `${year}年第${["一", "二", "三", "四"][quarter - 1]}季度汇报`;
+
+  let pgStats = null;
+  let pgVerify = null;
+
+  try {
+    console.log("\n正在同步到 Postgres...");
+    pgStats = await syncToPostgres({
+      records,
+      issues,
+      period,
+      periodTitle,
+      year,
+      quarter,
+    });
+
+    if (pgStats.errors.length === 0) {
+      console.log(`Postgres 同步成功：新增 ${pgStats.casesCreated}，更新 ${pgStats.casesUpdated}，图片 ${pgStats.photosCreated}`);
+    } else {
+      console.warn(`Postgres 同步部分成功：${pgStats.errors.length} 个错误`);
+      for (const err of pgStats.errors) {
+        console.warn(`  - ${err}`);
+      }
+    }
+
+    // 验证一致性
+    const totalPhotos = issues.reduce((sum, i) => sum + i.photos.length, 0);
+    pgVerify = await verifySyncConsistency({
+      period,
+      tsCaseCount: issues.length,
+      tsPhotoCount: totalPhotos,
+    });
+
+    console.log("\n=== Postgres 一致性验证 ===");
+    for (const check of pgVerify.checks) {
+      const icon = check.passed ? "✓" : "✗";
+      console.log(`  ${icon} ${check.name}: ${check.detail}`);
+    }
+    if (pgVerify.passed) {
+      console.log("一致性验证全部通过");
+    } else {
+      console.warn("一致性验证有未通过项，请检查");
+    }
+  } catch (err) {
+    console.error(`Postgres 同步失败（不影响 TS 文件已生成）: ${err.message}`);
+  } finally {
+    await closePrisma();
+  }
+
   // 同步结果摘要
   const keyCases = issues.filter((i) => i.isKeyCase);
   const typicalCases = issues.filter((i) => i.isTypicalCase);
@@ -563,6 +623,7 @@ async function main() {
 
   console.log("");
   console.log("=== 同步结果摘要 ===");
+  console.log(`期次：${period} (${periodTitle})`);
   console.log(`总案例数：${issues.length}`);
   console.log(`重点案例数：${keyCases.length}`);
   console.log(`典型案例数：${typicalCases.length}`);
@@ -574,6 +635,18 @@ async function main() {
     }
   }
   console.log(`最新同步时间：${syncTime}`);
+
+  if (pgStats) {
+    console.log("");
+    console.log("=== Postgres 同步结果 ===");
+    console.log(`新增案例：${pgStats.casesCreated}`);
+    console.log(`更新案例：${pgStats.casesUpdated}`);
+    console.log(`新增图片：${pgStats.photosCreated}`);
+    console.log(`新增选择状态：${pgStats.selectionStatesCreated}`);
+    console.log(`更新选择状态：${pgStats.selectionStatesUpdated}`);
+    console.log(`同步批次 ID：${pgStats.syncRecordId || "无"}`);
+    console.log(`错误数：${pgStats.errors.length}`);
+  }
 }
 
 main().catch((err) => {
