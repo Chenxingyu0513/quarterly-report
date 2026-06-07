@@ -9,7 +9,7 @@
  */
 
 import "dotenv/config";
-import { PrismaClient } from "../../prisma/generated/prisma/client.js";
+import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
 let prisma = null;

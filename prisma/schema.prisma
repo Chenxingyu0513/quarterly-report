@@ -41,8 +41,12 @@ model Case {
   customerName      String
   customerNo        String? // 客户编号
   area              String? // 区域
+  installationAddress String? // 装表位置
   problemType       String // 问题类型
   description       String? // 问题描述
+  handlingStatus    String? // 处理状态/现场结论
+  reviewDate        DateTime? // 复核日期
+  reportChapter     String? // KeyCaseReview | TypicalCaseReview
   waterVolume       Float? // 涉及水量
   waterVolumeStatus String? // 'quantified' | 'unquantified' | 'not_applicable'
   sortOrder         Int       @default(0) // 排序顺序
@@ -56,6 +60,7 @@ model Case {
   reportPeriod    ReportPeriod         @relation(fields: [reportPeriodId], references: [id])
   photos          CasePhoto[]
   selectionStates CaseSelectionState[]
+  events          CaseEvent[]
 
   @@unique([feishuRecordId, reportPeriodId])
   @@unique([id, reportPeriodId]) // 复合唯一：供 CaseSelectionState 复合外键引用，保证期次一致
@@ -75,6 +80,8 @@ model CasePhoto {
   localPath     String? // 本地存储路径
   isSnapshot    Boolean  @default(false) // 是否为发布快照图
   snapshotPath  String? // 快照存储路径
+  fileHash      String? // 文件 SHA256，用于重复图片识别
+  fileSize      Int?    // 文件大小（字节）
   sortOrder     Int      @default(0)
   createdAt     DateTime @default(now())
 
@@ -82,7 +89,26 @@ model CasePhoto {
   case Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
 
   @@index([caseId])
+  @@index([fileHash])
   @@map("case_photos")
+}
+
+// ─── 案例时间线 ──────────────────────────────────────────────
+
+model CaseEvent {
+  id        String   @id @default(cuid())
+  caseId    String
+  eventType String // 'review' | 'handling' | 'collaboration' | 'close' | 'merge' | 'split' | 'note'
+  content   String  // 事件描述
+  operator  String? // 操作人
+  createdAt DateTime @default(now())
+
+  // 关联
+  case Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@index([caseId])
+  @@index([eventType])
+  @@map("case_events")
 }
 
 // ─── 案例选择状态 ─────────────────────────────────────────────
@@ -108,17 +134,27 @@ model CaseSelectionState {
 // ─── AI 初稿 ─────────────────────────────────────────────────
 
 model AiDraft {
-  id             String   @id @default(cuid())
-  reportPeriodId String
-  contentType    String // 'chapter5' | 'chapter6' | 'summary'
-  content        String // AI 生成的内容
-  structuredData Json? // 结构化数据（rootCauses、improvements 等）
-  caseIds        String[] // 生成时使用的案例 ID 列表
-  model          String? // 使用的 AI 模型
-  promptVersion  String? // prompt 版本
-  status         String   @default("draft") // 'draft' | 'rejected'
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  id              String   @id @default(cuid())
+  reportPeriodId  String
+  contentType     String // 'chapter5' | 'chapter6' | 'summary'
+  content         String // AI 生成的内容
+  structuredData  Json?   // 结构化数据（rootCauses、improvements 等）
+  caseIds         String[] // 生成时使用的案例 ID 列表
+  model           String? // 使用的 AI 模型
+  prompt          String? // 发送给 AI 的完整 prompt
+  promptVersion   String? // prompt 版本号
+  knowledgeVersion String? // 召回的知识版本标识
+  promptTokens    Int?    // 输入 token 数
+  completionTokens Int?   // 输出 token 数
+  totalTokens     Int?    // 总 token 数
+  durationMs      Int?    // 生成耗时（毫秒）
+  retryCount      Int?    // 重试次数
+  qualityStatus   String? // 质检结果: 'passed' | 'warning' | 'failed'
+  qualityLog      Json?   // 质检详情（逐项结果）
+  errorMessage    String? // 错误信息（生成失败时记录）
+  status          String   @default("draft") // 'draft' | 'rejected' | 'generating' | 'failed'
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   // 关联
   reportPeriod       ReportPeriod        @relation(fields: [reportPeriodId], references: [id])
@@ -126,22 +162,24 @@ model AiDraft {
 
   @@index([reportPeriodId])
   @@index([contentType])
+  @@index([status])
   @@map("ai_drafts")
 }
 
 // ─── 正式确认内容 ─────────────────────────────────────────────
 
 model AiConfirmedInsight {
-  id             String   @id @default(cuid())
-  reportPeriodId String
-  contentType    String // 'chapter5' | 'chapter6' | 'summary'
-  content        String // 确认后的内容
-  structuredData Json? // 结构化数据
-  sourceDraftId  String? // 来源草稿 ID
-  confirmedBy    String? // 确认人
-  confirmedAt    DateTime @default(now())
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  id               String   @id @default(cuid())
+  reportPeriodId   String
+  contentType      String // 'chapter5' | 'chapter6' | 'summary'
+  content          String // 确认后的内容
+  structuredData   Json?   // 结构化数据
+  sourceDraftId    String? // 来源草稿 ID
+  confirmedBy      String? // 确认人
+  knowledgeVersion String? // 确认时的知识版本标识
+  confirmedAt      DateTime @default(now())
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
   // 关联
   reportPeriod ReportPeriod @relation(fields: [reportPeriodId], references: [id])
@@ -227,6 +265,58 @@ model UserOperationLog {
   @@index([action])
   @@index([createdAt])
   @@map("user_operation_logs")
+}
+
+// ─── 知识库分类 ───────────────────────────────────────────────
+
+model KnowledgeCategory {
+  id          String   @id @default(cuid())
+  slug        String   @unique // 'glossary' | 'quality-control-project' | 'quality-control-result' | 'problem-type' | 'water-use-status' | 'estimation-reason' | 'estimation-rule' | 'tone-guideline' | 'department-context'
+  name        String   // '术语库' | '质控项目' | '质控结果定义' | '问题类型' | '用水状态' | '估数原因' | '估数规则' | '措辞指南' | '部门职责'
+  description String?
+  icon        String   @default("book") // 图标标识
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  entries KnowledgeEntry[]
+
+  @@map("knowledge_categories")
+}
+
+// ─── 知识条目 ─────────────────────────────────────────────────
+
+model KnowledgeEntry {
+  id                    String   @id @default(cuid())
+  categoryId            String   // 所属分类
+  slug                  String   @unique // 唯一标识，如 'glossary-翻拍'、'project-档案信息核对'
+  name                  String   // 条目名称
+  aliases               String[] // 别名列表
+  content               String   // 定义／描述内容
+  structuredData        Json?    // 灵活结构化数据（质控项目方法/结果、风险等级、关联等）
+  riskLevel             String?  // 'low' | 'medium' | 'high'
+  applicableDepartments String[] // 适用部门
+  applicablePeriods     String[] // 适用期次
+  evidenceSource        String?  // 证据来源
+  relatedEntryIds       String[] // 关联条目 ID
+  status                String   @default("published") // 'draft' | 'review' | 'published' | 'retired'
+  version               Int      @default(1)
+  sourceId              String?  // 上一版本条目 ID（版本追溯）
+  changeReason          String?  // 变更原因
+  effectiveDate         DateTime? // 生效日期
+  createdBy             String?
+  reviewedBy            String?
+  reviewedAt            DateTime?
+  sortOrder             Int      @default(0)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  category KnowledgeCategory @relation(fields: [categoryId], references: [id])
+
+  @@index([categoryId])
+  @@index([status])
+  @@index([name])
+  @@map("knowledge_entries")
 }
 
 // ─── 客户主数据 ───────────────────────────────────────────────

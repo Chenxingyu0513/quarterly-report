@@ -3,6 +3,7 @@ import path from "path";
 import Link from "next/link";
 import PdfDownloadButton from "@/components/PdfDownloadButton";
 import { isPublicArchive } from "@/lib/archive-config";
+import { formatReportPeriod } from "@/lib/report-period";
 
 export const metadata = {
   title: "已发布汇报归档",
@@ -27,7 +28,7 @@ interface PageProps {
 }
 
 function getPublishedReports(): PublishedReport[] {
-  const baseDir = path.join(process.cwd(), "data", "published-reports");
+  const baseDir = path.join(/* turbopackIgnore: true */ process.cwd(), "data", "published-reports");
   if (!fs.existsSync(baseDir)) return [];
 
   const dirs = fs.readdirSync(baseDir, { withFileTypes: true });
@@ -41,7 +42,7 @@ function getPublishedReports(): PublishedReport[] {
 
     try {
       const meta = JSON.parse(fs.readFileSync(metaPath, "utf-8"));
-      const period: string = meta.period || dir.name;
+      const period = formatReportPeriod(meta.period || dir.name);
       const yearMatch = period.match(/(\d{4})/);
       const year = yearMatch ? yearMatch[1] : "";
       const pdfPath = path.join(baseDir, dir.name, "report.pdf");
@@ -96,13 +97,22 @@ export default async function ReportsIndexPage({ searchParams }: PageProps) {
       <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
         {/* ── Hero ─────────────────────────────────────────── */}
         <header className="mb-10">
-          <div className="flex items-center gap-3">
-            <h1 className="text-l1 font-bold tracking-tight">
-              汇报归档
-            </h1>
-            <span className="rounded-md bg-white/[0.06] px-2 py-0.5 text-l4-xs font-bold tracking-wider text-white/30 uppercase">
-              Archive
-            </span>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <h1 className="text-l1 font-bold tracking-tight">
+                汇报归档
+              </h1>
+              <span className="rounded-md bg-white/[0.06] px-2 py-0.5 text-l4-xs font-bold tracking-wider text-white/30 uppercase">
+                Archive
+              </span>
+            </div>
+            <a
+              href="/report-workbench"
+              className="flex items-center gap-1.5 rounded-lg border border-white/[0.08] px-3.5 py-2 text-l4-xs text-white/40 transition hover:border-white/[0.15] hover:text-white/70"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+              返回工作台
+            </a>
           </div>
           <p className="mt-2 max-w-xl text-l4-sm leading-relaxed text-white/40">
             客服区抄收质量工作季度汇报归档。发布后内容冻结，可在线查阅或下载 PDF。

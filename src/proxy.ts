@@ -93,6 +93,11 @@ const ARCHIVE_BLOCKED_PAGES: Record<string, string> = {
   "/": "/reports",
   "/ai-review": "/reports",
   "/presentation": "/reports",
+  "/case-management": "/reports",
+  "/report-workbench": "/reports",
+  "/special-work": "/reports",
+  "/knowledge": "/reports",
+  "/settings": "/reports",
 };
 
 export async function proxy(request: NextRequest) {

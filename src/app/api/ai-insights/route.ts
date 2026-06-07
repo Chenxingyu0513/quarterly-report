@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
+import { loadEnv } from "@/lib/workstation";
+import { addAuditLog } from "@/lib/audit-log";
+import { validateJson, AiInsightsBody } from "@/lib/validation";
 
-const AI_INSIGHTS_PATH = path.join(process.cwd(), "src", "data", "ai-insights.ts");
-const AI_DRAFT_PATH = path.join(process.cwd(), "src", "data", "ai-insights-draft.ts");
-const REPORT_META_PATH = path.join(process.cwd(), "src", "data", "report-meta.ts");
-const QUALITY_ISSUES_PATH = path.join(process.cwd(), "src", "data", "quality-issues.ts");
+const AI_INSIGHTS_PATH = path.join(/* turbopackIgnore: true */ process.cwd(), "src", "data", "ai-insights.ts");
+const AI_DRAFT_PATH = path.join(/* turbopackIgnore: true */ process.cwd(), "src", "data", "ai-insights-draft.ts");
+const REPORT_META_PATH = path.join(/* turbopackIgnore: true */ process.cwd(), "src", "data", "report-meta.ts");
+const QUALITY_ISSUES_PATH = path.join(/* turbopackIgnore: true */ process.cwd(), "src", "data", "quality-issues.ts");
 
 function parseInsightsFile(content: string): { rootCauses: Array<{ title: string; desc: string }>; improvements: Array<{ title: string; desc: string }> } {
   const rootCauses: Array<{ title: string; desc: string }> = [];
@@ -83,16 +86,20 @@ export async function GET() {
     let official: InsightsData = { rootCauses: [], improvements: [] };
     let draft: InsightsData | null = null;
     let draftMeta: { reportPeriod?: string; generatedAt?: string } | null = null;
-    let officialMeta: { confirmedAt?: string } | null = null;
+    let officialMeta: { confirmedAt?: string; reportPeriod?: string } | null = null;
 
     // Read official content
     try {
       const content = fs.readFileSync(AI_INSIGHTS_PATH, "utf-8");
       official = parseInsightsFile(content);
-      // Parse confirmedAt from file if present
+      // Parse confirmedAt from file: format is `confirmedAt: "2026-06-07T..."` (quoted)
       const confirmedMatch = content.match(/confirmedAt:\s*"([^"]*)"/);
+      const periodMatch = content.match(/reportPeriod:\s*([^\r\n]+)/);
       if (confirmedMatch) {
-        officialMeta = { confirmedAt: confirmedMatch[1] };
+        officialMeta = {
+          confirmedAt: confirmedMatch[1],
+          reportPeriod: periodMatch?.[1]?.trim(),
+        };
       }
     } catch {
       // File doesn't exist or is empty
@@ -134,7 +141,7 @@ function generateInsightsTs(
     lines.push(`// reportPeriod: ${meta.reportPeriod}`);
   }
   if (meta.confirmedAt) {
-    lines.push(`// confirmedAt: ${meta.confirmedAt}`);
+    lines.push(`// confirmedAt: "${meta.confirmedAt}"`);
   }
   lines.push("");
   lines.push("export const rootCauses = [");
@@ -158,11 +165,18 @@ function generateInsightsTs(
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-    const { rootCauses, improvements, reportPeriod } = body;
+    const parsed = await validateJson(request, AiInsightsBody);
+    if (parsed.error) return parsed.error;
+    const { rootCauses, improvements, reportPeriod, action } = parsed.data;
 
-    if (!rootCauses?.length || !improvements?.length) {
-      return NextResponse.json({ error: "rootCauses and improvements are required" }, { status: 400 });
+    if (action === "polish") {
+      const apiKey = loadEnv().DEEPSEEK_API_KEY;
+      if (!apiKey) {
+        return NextResponse.json({ error: "未配置 DEEPSEEK_API_KEY" }, { status: 400 });
+      }
+      const { polishInsights } = await import("../../../../scripts/lib/deepseek.mjs");
+      const polished = await polishInsights(apiKey, { rootCauses, improvements });
+      return NextResponse.json({ success: true, polished });
     }
 
     const confirmedAt = new Date().toISOString();
@@ -172,8 +186,17 @@ export async function POST(request: NextRequest) {
     const tsContent = generateInsightsTs(insights, meta);
     fs.writeFileSync(AI_INSIGHTS_PATH, tsContent, "utf-8");
 
+    addAuditLog({
+      action: "confirm_ai",
+      operator: "system",
+      details: `AI 内容已确认：共性问题 ${rootCauses.length} 条，改进建议 ${improvements.length} 条`,
+      result: "success",
+      reportPeriod,
+    });
+
     return NextResponse.json({ success: true, confirmedAt });
-  } catch {
-    return NextResponse.json({ error: "Failed to write AI insights" }, { status: 500 });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "AI 内容处理失败";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

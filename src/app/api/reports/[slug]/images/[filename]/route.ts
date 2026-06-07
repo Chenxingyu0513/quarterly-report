@@ -29,7 +29,7 @@ export async function GET(
     return new NextResponse("Invalid filename", { status: 400 });
   }
 
-  const publishedDir = path.join(process.cwd(), "data", "published-reports");
+  const publishedDir = path.join(/* turbopackIgnore: true */ process.cwd(), "data", "published-reports");
   // Check final dir first, then .tmp dir (for images during publish before atomicSwitch)
   const finalPath = path.join(publishedDir, slug, "images", filename);
   const tmpPath = path.join(publishedDir, `.tmp-${slug}`, "images", filename);

@@ -9,7 +9,8 @@
  * - CaseSelectionState（方案 A）：每次同步以飞书/TS 数据为准，镜像写入 Postgres
  *   当前阶段 Postgres 不独立维护选择状态，仅作为并行验证层
  *   后续第三阶段切换到 Postgres 后，选择状态才由工作台直接写入 Postgres
- * - 删除/失效：飞书记录不存在时，不删除 Postgres 数据（保留历史），仅标记 syncedAt
+ * - 当前期次采用全量镜像：仅在本次案例全部写入成功后，删除飞书中已不存在的旧案例
+ * - 已发布历史由 data/published-reports 快照保留，不依赖当前期次案例表
  * - 重复记录：以 (feishuRecordId, reportPeriodId) 复合唯一约束 upsert
  * - 图片记录：每次同步全量替换该 case 的 photos
  */
@@ -34,6 +35,7 @@ export async function syncToPostgres({ records, issues, period, periodTitle, yea
     periodUpserted: false,
     casesCreated: 0,
     casesUpdated: 0,
+    casesRemoved: 0,
     photosCreated: 0,
     photosDeleted: 0,
     selectionStatesCreated: 0,
@@ -64,6 +66,15 @@ export async function syncToPostgres({ records, issues, period, periodTitle, yea
 
     // 获取 reportPeriod ID
     const reportPeriod = await prisma.reportPeriod.findUnique({ where: { period } });
+    const existingCases = reportPeriod
+      ? await prisma.case.findMany({
+          where: { reportPeriodId: reportPeriod.id },
+          select: { feishuRecordId: true },
+        })
+      : [];
+    const existingCaseIds = new Set(
+      existingCases.map((item) => item.feishuRecordId).filter(Boolean),
+    );
     if (!reportPeriod) throw new Error(`找不到期次: ${period}`);
 
     // 2. 构建飞书 record_id → 原始记录的 Map（用于提取 sourceData）
@@ -116,14 +127,11 @@ export async function syncToPostgres({ records, issues, period, periodTitle, yea
         });
 
         // 判断是新建还是更新
-        const existingCase = await prisma.case.findUnique({
-          where: { id: caseRecord.id },
-          select: { createdAt: true, updatedAt: true },
-        });
-        if (existingCase.createdAt.getTime() === existingCase.updatedAt.getTime()) {
-          stats.casesCreated++;
-        } else {
+        if (existingCaseIds.has(feishuRecordId)) {
           stats.casesUpdated++;
+        } else {
+          stats.casesCreated++;
+          existingCaseIds.add(feishuRecordId);
         }
 
         // 4. 同步 photos：先删后建
@@ -186,7 +194,23 @@ export async function syncToPostgres({ records, issues, period, periodTitle, yea
       }
     }
 
-    // 6. 写入 feishu_sync_records
+    // 6. 全量同步成功后，清理当前期次中已不在飞书结果内的旧案例。
+    // CasePhoto 和 CaseSelectionState 使用级联删除；若本次有失败记录则不清理，
+    // 避免把暂时写入失败的有效案例误判为已删除。
+    if (stats.errors.length === 0) {
+      const incomingRecordIds = issues.map(
+        (issue) => issue.feishuRecordId || `generated-${issue.id}`,
+      );
+      const removed = await prisma.case.deleteMany({
+        where: {
+          reportPeriodId: reportPeriod.id,
+          feishuRecordId: { notIn: incomingRecordIds },
+        },
+      });
+      stats.casesRemoved = removed.count;
+    }
+
+    // 7. 写入 feishu_sync_records
     const syncRecord = await prisma.feishuSyncRecord.create({
       data: {
         reportPeriodId: reportPeriod.id,

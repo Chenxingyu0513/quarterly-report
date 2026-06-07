@@ -1,17 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-
-interface InsightItem {
-  title: string;
-  desc: string;
-}
-
-interface InsightsData {
-  rootCauses: InsightItem[];
-  improvements: InsightItem[];
-}
+import WorkstationNav from "@/components/WorkstationNav";
+import type { InsightsData } from "@/components/insight-types";
+import InsightSection from "@/components/InsightSection";
+import OfficialPreviewCard from "@/components/OfficialPreviewCard";
+import { formatReportPeriod } from "@/lib/report-period";
 
 interface ApiResponse {
   official: InsightsData;
@@ -22,232 +17,10 @@ interface ApiResponse {
   caseSummary?: { total: number; included: number; keyCases: number; typicalCases: number };
 }
 
-function EditableCard({
-  item,
-  index,
-  onChange,
-  onDelete,
-  onMoveUp,
-  onMoveDown,
-  canMoveUp,
-  canMoveDown,
-}: {
-  item: InsightItem;
-  index: number;
-  onChange: (item: InsightItem) => void;
-  onDelete: () => void;
-  onMoveUp: () => void;
-  onMoveDown: () => void;
-  canMoveUp: boolean;
-  canMoveDown: boolean;
-}) {
-  return (
-    <div className="group rounded-xl border border-border-subtle bg-bg-panel p-4 transition-all hover:border-border-strong hover:shadow-[0_4px_16px_rgba(0,0,0,0.15)]">
-      <div className="mb-3 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="flex h-6 w-6 items-center justify-center rounded-md bg-accent-soft font-mono text-l4-xs font-bold text-accent-strong">
-            {index + 1}
-          </span>
-        </div>
-        <div className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
-          <button
-            onClick={onMoveUp}
-            disabled={!canMoveUp}
-            className="flex h-7 w-7 items-center justify-center rounded-md text-text-muted transition hover:bg-white/[0.06] hover:text-text-secondary disabled:opacity-20"
-            type="button"
-            title="上移"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
-          </button>
-          <button
-            onClick={onMoveDown}
-            disabled={!canMoveDown}
-            className="flex h-7 w-7 items-center justify-center rounded-md text-text-muted transition hover:bg-white/[0.06] hover:text-text-secondary disabled:opacity-20"
-            type="button"
-            title="下移"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-          </button>
-          <button
-            onClick={onDelete}
-            className="flex h-7 w-7 items-center justify-center rounded-md text-text-muted transition hover:bg-danger-soft hover:text-danger"
-            type="button"
-            title="删除"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-          </button>
-        </div>
-      </div>
-      <input
-        type="text"
-        value={item.title}
-        onChange={(e) => onChange({ ...item, title: e.target.value })}
-        className="mb-2.5 w-full rounded-lg border border-border-subtle bg-black/20 px-3.5 py-2.5 text-l4-sm font-bold text-text-primary outline-none transition-all focus:border-accent focus:shadow-[0_0_0_2px_rgba(201,169,110,0.1)]"
-        placeholder="标题（20字以内）"
-        maxLength={30}
-      />
-      <textarea
-        value={item.desc}
-        onChange={(e) => onChange({ ...item, desc: e.target.value })}
-        className="w-full resize-none rounded-lg border border-border-subtle bg-black/20 px-3.5 py-2.5 text-l4-sm leading-relaxed text-text-secondary outline-none transition-all focus:border-accent focus:shadow-[0_0_0_2px_rgba(201,169,110,0.1)]"
-        placeholder="描述（80-120字）"
-        rows={3}
-      />
-    </div>
-  );
-}
-
-function InsightSection({
-  title,
-  icon,
-  items,
-  onChange,
-}: {
-  title: string;
-  icon: React.ReactNode;
-  items: InsightItem[];
-  onChange: (items: InsightItem[]) => void;
-}) {
-  const handleItemChange = (index: number, item: InsightItem) => {
-    const newItems = [...items];
-    newItems[index] = item;
-    onChange(newItems);
-  };
-
-  const handleDelete = (index: number) => {
-    onChange(items.filter((_, i) => i !== index));
-  };
-
-  const handleMoveUp = (index: number) => {
-    if (index === 0) return;
-    const newItems = [...items];
-    [newItems[index - 1], newItems[index]] = [newItems[index], newItems[index - 1]];
-    onChange(newItems);
-  };
-
-  const handleMoveDown = (index: number) => {
-    if (index === items.length - 1) return;
-    const newItems = [...items];
-    [newItems[index], newItems[index + 1]] = [newItems[index + 1], newItems[index]];
-    onChange(newItems);
-  };
-
-  const handleAdd = () => {
-    onChange([...items, { title: "", desc: "" }]);
-  };
-
-  return (
-    <div className="rounded-2xl border border-border-subtle bg-bg-panel p-5">
-      <div className="mb-4 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-soft text-accent-strong">
-            {icon}
-          </span>
-          <div>
-            <h3 className="text-l4-sm font-bold text-text-primary">{title}</h3>
-            <p className="text-l4-xs text-text-muted">{items.length} 条</p>
-          </div>
-        </div>
-        <button
-          onClick={handleAdd}
-          className="flex items-center gap-1.5 rounded-lg border border-accent/20 bg-accent-soft px-3 py-1.5 text-l4-xs font-bold text-accent-strong transition-all hover:border-accent/40 hover:shadow-[0_0_12px_rgba(201,169,110,0.1)]"
-          type="button"
-        >
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M12 5v14M5 12h14"/></svg>
-          新增
-        </button>
-      </div>
-      <div className="space-y-3">
-        {items.map((item, index) => (
-          <EditableCard
-            key={index}
-            item={item}
-            index={index}
-            onChange={(updated) => handleItemChange(index, updated)}
-            onDelete={() => handleDelete(index)}
-            onMoveUp={() => handleMoveUp(index)}
-            onMoveDown={() => handleMoveDown(index)}
-            canMoveUp={index > 0}
-            canMoveDown={index < items.length - 1}
-          />
-        ))}
-        {items.length === 0 && (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border-subtle py-10 text-center">
-            <svg className="mb-3 text-text-muted" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15h6"/></svg>
-            <p className="text-l4-sm text-text-muted">暂无内容</p>
-            <p className="mt-1 text-l4-xs text-text-muted/60">点击上方「新增」添加</p>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function OfficialPreviewCard({ data, confirmedAt }: { data: InsightsData; confirmedAt?: string }) {
-  return (
-    <div className="rounded-2xl border border-border-subtle bg-bg-panel p-5">
-      <div className="mb-4 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gold-soft text-gold">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          </span>
-          <h3 className="text-l4-sm font-bold text-text-primary">正式内容</h3>
-        </div>
-        {confirmedAt && (
-          <span className="rounded-full bg-bg-panel-strong px-2.5 py-0.5 text-l4-xs text-text-muted">
-            {new Date(confirmedAt).toLocaleString("zh-CN")}
-          </span>
-        )}
-      </div>
-
-      <div className="space-y-4">
-        <div>
-          <div className="mb-2 flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-            <span className="text-l4-xs font-bold text-accent-strong">共性问题归纳</span>
-          </div>
-          {data.rootCauses.length > 0 ? (
-            <ul className="space-y-1.5">
-              {data.rootCauses.map((item, i) => (
-                <li key={i} className="flex gap-2 text-l4-xs leading-relaxed">
-                  <span className="shrink-0 font-mono text-text-muted">{i + 1}.</span>
-                  <span className="text-text-secondary">{item.title}</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-l4-xs text-text-muted/60">无正式内容</p>
-          )}
-        </div>
-
-        <div className="h-px bg-border-subtle" />
-
-        <div>
-          <div className="mb-2 flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-            <span className="text-l4-xs font-bold text-gold">改进建议</span>
-          </div>
-          {data.improvements.length > 0 ? (
-            <ul className="space-y-1.5">
-              {data.improvements.map((item, i) => (
-                <li key={i} className="flex gap-2 text-l4-xs leading-relaxed">
-                  <span className="shrink-0 font-mono text-text-muted">{i + 1}.</span>
-                  <span className="text-text-secondary">{item.title}</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-l4-xs text-text-muted/60">无正式内容</p>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function AiReviewPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [polishing, setPolishing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [reportPeriod, setReportPeriod] = useState<string | undefined>();
@@ -258,6 +31,10 @@ export default function AiReviewPage() {
   const [edited, setEdited] = useState<InsightsData>({ rootCauses: [], improvements: [] });
   const [showConfirm, setShowConfirm] = useState(false);
   const [caseSummary, setCaseSummary] = useState<{ total: number; included: number; keyCases: number; typicalCases: number } | null>(null);
+  const [draftSavedAt, setDraftSavedAt] = useState<string | null>(null);
+  const [restoreDraft, setRestoreDraft] = useState<InsightsData | null>(null);
+  const hasUnsavedChanges = useRef(false);
+  const AUTO_SAVE_KEY = "ai-review-draft";
 
   useEffect(() => {
     let cancelled = false;
@@ -275,7 +52,23 @@ export default function AiReviewPage() {
           setDraftMeta(data.draftMeta);
           setReportPeriod(data.reportPeriod);
           setCaseSummary(data.caseSummary || null);
-          setEdited(data.draft || data.official);
+          const loaded = data.draft || data.official;
+
+          // Check for auto-saved draft
+          try {
+            const saved = localStorage.getItem(AUTO_SAVE_KEY);
+            if (saved) {
+              const parsed = JSON.parse(saved);
+              // Only suggest restore if draft has content and differs from loaded data
+              const hasContent = parsed.rootCauses?.length > 0 || parsed.improvements?.length > 0;
+              const differs = JSON.stringify(parsed) !== JSON.stringify(loaded);
+              if (hasContent && differs) {
+                setRestoreDraft(parsed);
+              }
+            }
+          } catch { /* ignore corrupt storage */ }
+
+          setEdited(loaded);
         }
       } catch {
         if (!cancelled) setError("加载数据失败");
@@ -286,6 +79,50 @@ export default function AiReviewPage() {
     load();
     return () => { cancelled = true; };
   }, []);
+
+  // Track unsaved changes
+  useEffect(() => {
+    hasUnsavedChanges.current = true;
+  }, [edited]);
+
+  // Auto-save draft every 30 seconds when unsaved changes exist
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (!hasUnsavedChanges.current) return;
+      try {
+        localStorage.setItem(AUTO_SAVE_KEY, JSON.stringify(edited));
+        setDraftSavedAt(new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+        hasUnsavedChanges.current = false;
+      } catch { /* storage full */ }
+    }, 30000);
+    return () => clearInterval(interval);
+  }, [edited]);
+
+  // Also save on page leave
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      if (hasUnsavedChanges.current) {
+        try {
+          localStorage.setItem(AUTO_SAVE_KEY, JSON.stringify(edited));
+        } catch { /* ignore */ }
+      }
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [edited]);
+
+  const handleClearDraft = () => {
+    try { localStorage.removeItem(AUTO_SAVE_KEY); } catch { /* ignore */ }
+    setRestoreDraft(null);
+  };
+
+  const handleRestoreDraft = () => {
+    if (restoreDraft) {
+      setEdited(restoreDraft);
+      setDraftSavedAt("已恢复草稿");
+    }
+    handleClearDraft();
+  };
 
   const handleSave = async () => {
     setSaving(true);
@@ -303,8 +140,14 @@ export default function AiReviewPage() {
       });
       if (!res.ok) throw new Error("Failed to save");
       await res.json();
+      try { localStorage.removeItem(AUTO_SAVE_KEY); } catch { /* ignore */ }
+      setDraftSavedAt(null);
       setSuccess(`已确认写入正式数据`);
       setShowConfirm(false);
+      // Auto-redirect back to workbench after 2 seconds
+      setTimeout(() => {
+        window.location.href = "/report-workbench";
+      }, 2000);
       const reloadRes = await fetch("/api/ai-insights");
       if (reloadRes.ok) {
         const data: ApiResponse = await reloadRes.json();
@@ -328,6 +171,33 @@ export default function AiReviewPage() {
     setEdited(official);
   };
 
+  const handlePolish = async () => {
+    setPolishing(true);
+    setError(null);
+    setSuccess(null);
+    try {
+      const res = await fetch("/api/ai-insights", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "polish",
+          rootCauses: edited.rootCauses,
+          improvements: edited.improvements,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.polished) {
+        throw new Error(data.error || "检查润色失败");
+      }
+      setEdited(data.polished);
+      setSuccess("已完成语句检查与润色，请复核后再确认用于汇报");
+    } catch (error: unknown) {
+      setError(error instanceof Error ? error.message : "检查润色失败");
+    } finally {
+      setPolishing(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex h-screen items-center justify-center bg-bg-primary">
@@ -344,8 +214,9 @@ export default function AiReviewPage() {
   const totalOfficial = official.rootCauses.length + official.improvements.length;
 
   return (
-    <main className="h-screen overflow-y-auto bg-bg-primary ws-scrollbar">
-      <div className="mx-auto max-w-[1400px] px-6 py-8">
+    <main className="workstation-shell workstation-scroll ws-scrollbar">
+      <WorkstationNav current="report" />
+      <div className="workstation-content">
 
         {/* ── Header ── */}
         <header className="mb-8">
@@ -356,7 +227,7 @@ export default function AiReviewPage() {
                 第五、六章内容确认
               </h1>
               <p className="mt-2 max-w-lg text-l4-sm leading-relaxed text-text-secondary">
-                编辑并确认 AI 生成的共性问题归纳与改进建议，确认后将写入正式汇报数据
+                从质控部门和客服区视角编辑共性问题与改进建议。防险表安装、验收及计量技术处理属于计量部门。
               </p>
               {caseSummary && (
                 <div className="mt-3 flex flex-wrap items-center gap-3 text-l4-xs text-text-muted">
@@ -370,7 +241,7 @@ export default function AiReviewPage() {
             </div>
             <div className="flex items-center gap-3 pt-1">
               {reportPeriod && (
-                <span className="badge">{reportPeriod}</span>
+                <span className="badge">{formatReportPeriod(reportPeriod)}</span>
               )}
               <Link
                 href="/"
@@ -394,6 +265,26 @@ export default function AiReviewPage() {
           <div className="mb-5 flex items-center gap-2.5 rounded-xl border border-accent/20 bg-accent-soft px-4 py-3 text-l4-sm text-accent-strong">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
             {success}
+          </div>
+        )}
+
+        {/* ── Restore draft banner ── */}
+        {restoreDraft && (
+          <div className="mb-5 flex items-center gap-3 rounded-xl border border-sky-400/20 bg-sky-400/5 px-5 py-3">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-sky-400"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <div className="min-w-0 flex-1 text-l4-sm text-text-secondary">
+              检测到上次未保存的草稿（{restoreDraft.rootCauses.length} 条共性问题 + {restoreDraft.improvements.length} 条改进建议）
+            </div>
+            <button onClick={handleRestoreDraft} className="shrink-0 rounded-lg bg-sky-400/20 px-3 py-1.5 text-l4-xs font-bold text-sky-300 transition hover:bg-sky-400/30" type="button">恢复草稿</button>
+            <button onClick={handleClearDraft} className="shrink-0 rounded-lg border border-border-subtle px-3 py-1.5 text-l4-xs text-text-muted transition hover:border-border-strong" type="button">丢弃</button>
+          </div>
+        )}
+
+        {/* ── Auto-save indicator ── */}
+        {draftSavedAt && (
+          <div className="mb-5 flex items-center gap-2 text-l4-xs text-text-muted">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-400"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+            草稿已自动保存于 {draftSavedAt}
           </div>
         )}
 
@@ -453,6 +344,18 @@ export default function AiReviewPage() {
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
               恢复为当前正式内容
             </button>
+
+            <button
+              onClick={handlePolish}
+              disabled={polishing || edited.rootCauses.length === 0 || edited.improvements.length === 0}
+              className="flex w-full items-center justify-center gap-2 rounded-lg border border-sky-400/25 bg-sky-400/10 py-2.5 text-l4-xs font-bold text-sky-300 transition hover:border-sky-400/45 hover:bg-sky-400/15 disabled:opacity-40"
+              type="button"
+            >
+              {polishing ? "检查润色中..." : "检查并润色语句"}
+            </button>
+            <p className="-mt-2 px-1 text-l4-xs leading-relaxed text-text-muted">
+              同时检查职责边界、动作词堆叠和病句。结果只进入编辑区，不会自动覆盖正式内容。
+            </p>
 
             {/* Confirm button */}
             <button

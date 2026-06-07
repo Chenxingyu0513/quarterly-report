@@ -7,7 +7,7 @@ export async function POST(): Promise<NextResponse> {
       exec(
         "node scripts/check-images.mjs",
         {
-          cwd: process.cwd(),
+          cwd: /* turbopackIgnore: true */ process.cwd(),
           env: { ...process.env, AUTO_START_DEV: "1" },
         },
         (error, stdout, stderr) => {

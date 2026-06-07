@@ -44,7 +44,7 @@ export default function LoginForm() {
     <div className="flex min-h-screen items-center justify-center bg-[#111214]">
       <div className="w-full max-w-sm px-6">
         <div className="mb-8 text-center">
-          <h1 className="text-2xl font-bold text-white">工作台登录</h1>
+          <h1 className="text-2xl font-bold text-white">个人工作平台登录</h1>
           <p className="mt-2 text-sm text-white/40">
             输入管理员口令以访问内部工作区
           </p>
@@ -73,7 +73,7 @@ export default function LoginForm() {
             disabled={loading || !password}
             className="w-full rounded-lg bg-white/10 py-3 text-sm font-bold text-white transition hover:bg-white/15 disabled:opacity-40"
           >
-            {loading ? "验证中..." : "进入工作台"}
+            {loading ? "验证中..." : "进入工作平台"}
           </button>
         </form>
 

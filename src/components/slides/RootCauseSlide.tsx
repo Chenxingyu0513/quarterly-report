@@ -53,8 +53,8 @@ function analyzeCommonIssues(issues: QualityIssue[]) {
     if (noOpen.length > 0) details.push(`${noOpen.length}例防险表长期未开账`);
     if (noFind.length > 0) details.push(`${noFind.length}例长期找不到表`);
     points.push({
-      title: `${longTerm.length} 例水表管理长期缺位`,
-      desc: `${details.join("、")}。水表安装后未及时在营业系统开账，或抄表员多次到现场找不到表却未上报，导致水表长期处于"沉睡"状态，用水量漏计。`,
+      title: `${longTerm.length} 例异常状态衔接不清`,
+      desc: `${details.join("、")}。从客服区和质控侧看，现场异常被发现后，事实记录、转办对象和反馈结果缺少连续留痕；安装、验收及计量技术判断应由计量部门处理。`,
     });
   }
 

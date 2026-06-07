@@ -29,8 +29,8 @@ function generateActions(issues: QualityIssue[]) {
   );
   if (estimateRelated.length > 0) {
     actions.push({
-      title: "规范进账流程，杜绝估数行为",
-      desc: "建议进一步完善进账环节的操作要求，推动抄表员到现场实抄实拍后再进账，对压车、找不到表等情况建立上报机制，持续跟踪整改落实情况。",
+      title: "补充估数依据与复核记录",
+      desc: "对压井、找不到表等无法取得可靠指数的情况，完整记录估数原因和测算依据；客服区在后续抄收中核实现场状态，质控侧结合留痕跟踪数据是否完成复核。",
     });
   }
 
@@ -40,8 +40,8 @@ function generateActions(issues: QualityIssue[]) {
   );
   if (longTerm.length > 0) {
     actions.push({
-      title: "推动防险表台账动态管理",
-      desc: "建议联合营业、管网等部门完善防险表和长期未见表的台账管理，探索建立月度自查和异常上报机制，逐步消除水表管理盲区，形成闭环管理。",
+      title: "完善异常转办与反馈记录",
+      desc: "客服区对防险表、长期未见表等异常保留现场事实和照片，涉及安装、验收及设备技术判断的事项转办计量部门，并记录反馈结果和后续抄收状态。",
     });
   }
 

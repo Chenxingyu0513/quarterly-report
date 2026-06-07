@@ -1,156 +1,38 @@
 import { NextRequest, NextResponse } from "next/server";
-import fs from "fs";
-import path from "path";
-import { updateCaseInclusion } from "@/lib/workstation";
+import {
+  getWorkstationCases,
+  saveWorkstationCaseSelections,
+} from "@/lib/workstation-cases";
+import { validateJson, WorkstationCasesBody } from "@/lib/validation";
 
-const OUTPUT_PATH = path.join(process.cwd(), "src", "data", "quality-issues.ts");
-const REPORT_META_PATH = path.join(process.cwd(), "src", "data", "report-meta.ts");
-
-interface CaseInfo {
-  id: number;
-  registrationNumber: string;
-  customerName: string;
-  area: string;
-  problemType: string;
-  waterVolume: number | null;
-  waterVolumeStatus: string;
-  isKeyCase: boolean;
-  isTypicalCase: boolean;
-  includedInReport: boolean;
-  photos: number;
-}
-
-function parseCases(): CaseInfo[] {
-  if (!fs.existsSync(OUTPUT_PATH)) return [];
-
-  const content = fs.readFileSync(OUTPUT_PATH, "utf-8");
-  const cases: CaseInfo[] = [];
-  const regex = /\{\s*id:\s*(\d+)[^}]*\}/g;
-  let match;
-
-  while ((match = regex.exec(content)) !== null) {
-    const objStr = match[0];
-
-    const extract = (key: string) => {
-      const m = objStr.match(new RegExp(`${key}:\\s*"([^"]*)"`));
-      return m ? m[1] : "";
-    };
-
-    const extractNum = (key: string) => {
-      const m = objStr.match(new RegExp(`${key}:\\s*(\\d+|null)`));
-      return m ? (m[1] === "null" ? null : Number(m[1])) : null;
-    };
-
-    const extractBool = (key: string) => {
-      return objStr.includes(`${key}: true`);
-    };
-
-    // Count photos
-    const photosMatch = objStr.match(/photos:\s*\[([^\]]*)\]/);
-    const photoCount = photosMatch ? (photosMatch[1].match(/"/g) || []).length : 0;
-
-    cases.push({
-      id: Number(match[1]),
-      registrationNumber: extract("registrationNumber"),
-      customerName: extract("customerName"),
-      area: extract("area"),
-      problemType: extract("problemType"),
-      waterVolume: extractNum("waterVolume"),
-      waterVolumeStatus: extract("waterVolumeStatus"),
-      isKeyCase: extractBool("isKeyCase"),
-      isTypicalCase: extractBool("isTypicalCase"),
-      includedInReport: extractBool("includedInReport"),
-      photos: photoCount,
-    });
-  }
-
-  return cases;
-}
-
-function isValidPeriod(s: string): boolean {
-  // Must be readable Chinese — no replacement characters or mojibake
-  return typeof s === "string" && s.length > 0 && !s.includes("�") && /^[一-鿿 -~]+$/.test(s);
-}
-
-function getReportPeriodFromCases(): string {
-  if (!fs.existsSync(OUTPUT_PATH)) return "";
-  const content = fs.readFileSync(OUTPUT_PATH, "utf-8");
-  const m = content.match(/reportPeriod:\s*"([^"]*)"/);
-  return m ? m[1] : "";
-}
-
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    const cases = parseCases();
-
-    // Get report period — prefer quality-issues.ts (reliable source),
-    // fall back to report-meta.ts only if valid
-    let reportPeriod = getReportPeriodFromCases();
-    if (!reportPeriod && fs.existsSync(REPORT_META_PATH)) {
-      const metaContent = fs.readFileSync(REPORT_META_PATH, "utf-8");
-      const periodMatch = metaContent.match(/reportPeriod:\s*"([^"]*)"/);
-      if (periodMatch && isValidPeriod(periodMatch[1])) {
-        reportPeriod = periodMatch[1];
-      }
-    }
-
-    const included = cases.filter((c) => c.includedInReport);
-    return NextResponse.json({
-      cases,
-      reportPeriod,
-      summary: {
-        total: cases.length,
-        included: included.length,
-        keyCases: cases.filter((c) => c.isKeyCase).length,
-        includedKeyCases: included.filter((c) => c.isKeyCase).length,
-        typicalCases: cases.filter((c) => c.isTypicalCase).length,
-        includedTypicalCases: included.filter((c) => c.isTypicalCase).length,
-        withPhotos: cases.filter((c) => c.photos > 0).length,
-      },
-    });
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Unknown error";
+    const period = request.nextUrl.searchParams.get("period") || undefined;
+    return NextResponse.json(await getWorkstationCases(period));
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "读取案例失败";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-    const { reportPeriod, selectedCases } = body as {
-      reportPeriod?: string;
-      selectedCases?: { id: number; included: boolean }[];
-    };
+    const parsed = await validateJson(request, WorkstationCasesBody);
+    if (parsed.error) return parsed.error;
+    const { reportPeriod, selectedCases } = parsed.data;
 
-    if (!reportPeriod) {
-      return NextResponse.json({ error: "缺少 reportPeriod 参数" }, { status: 400 });
+    const uniqueIds = new Set(selectedCases.map((item) => String(item.id)));
+    if (uniqueIds.size !== selectedCases.length) {
+      return NextResponse.json({ error: "selectedCases 包含重复案例" }, { status: 400 });
     }
 
-    // Validate reportPeriod — reject garbled/mojibake input
-    if (!isValidPeriod(reportPeriod)) {
-      return NextResponse.json({ error: "汇报期次包含非法字符，请检查输入编码" }, { status: 400 });
-    }
-
-    // Update report meta
-    const metaTs = `// This file is auto-generated by prepare-report. Do not edit manually.
-
-export const reportMeta = {
-  reportPeriod: "${reportPeriod.replace(/"/g, '\\"')}",
-  reportDepartment: "质控部门",
-  generatedAt: "${new Date().toISOString()}",
-};
-`;
-    fs.writeFileSync(REPORT_META_PATH, metaTs, "utf-8");
-
-    // Update case inclusion if provided
-    let updated = 0;
-    if (selectedCases && selectedCases.length > 0) {
-      updated = updateCaseInclusion(selectedCases);
-    }
-
-    return NextResponse.json({ success: true, updated });
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Unknown error";
+    const result = await saveWorkstationCaseSelections(
+      reportPeriod,
+      selectedCases,
+    );
+    return NextResponse.json({ success: true, ...result });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "保存案例失败";
     return NextResponse.json({ success: false, error: message }, { status: 500 });
   }
 }

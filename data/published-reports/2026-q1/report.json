@@ -13,11 +13,6 @@
       "waterVolumeStatus": "涉及，已量化",
       "waterVolume": 9212,
       "description": "防险照未按月查表，翻拍，导致漏水，水表指数9212",
-      "photos": [
-        "/api/reports/2026-q1/images/1-0.png",
-        "/api/reports/2026-q1/images/1-1.png",
-        "/api/reports/2026-q1/images/1-2.png"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": true,
@@ -26,7 +21,12 @@
       "reportChapter": "重点案例复盘",
       "reviewDate": "2025-11-15",
       "handlingStatus": "",
-      "installationAddress": "天津市河东区富民路街富民路114号8号楼东北角花砖南井"
+      "installationAddress": "天津市河东区富民路街富民路114号8号楼东北角花砖南井",
+      "photos": [
+        "/api/reports/2026-q1/images/1-0.png",
+        "/api/reports/2026-q1/images/1-1.png",
+        "/api/reports/2026-q1/images/1-2.png"
+      ]
     },
     {
       "id": 2,
@@ -37,10 +37,6 @@
       "waterVolumeStatus": "涉及，已量化",
       "waterVolume": 8888,
       "description": "测试",
-      "photos": [
-        "/api/reports/2026-q1/images/2-0.jpg",
-        "/api/reports/2026-q1/images/2-1.jpg"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": true,
@@ -49,7 +45,11 @@
       "reportChapter": "重点案例复盘",
       "reviewDate": "",
       "handlingStatus": "",
-      "installationAddress": "天津市北辰区双街镇双江道双江道进门右侧院内表井"
+      "installationAddress": "天津市北辰区双街镇双江道双江道进门右侧院内表井",
+      "photos": [
+        "/api/reports/2026-q1/images/2-0.jpg",
+        "/api/reports/2026-q1/images/2-1.jpg"
+      ]
     },
     {
       "id": 3,
@@ -60,12 +60,6 @@
       "waterVolumeStatus": "涉及，已量化",
       "waterVolume": 5000,
       "description": "水量下降 没有去现场看防险 无表防险被用户打开使用",
-      "photos": [
-        "/api/reports/2026-q1/images/3-0.jpg",
-        "/api/reports/2026-q1/images/3-1.png",
-        "/api/reports/2026-q1/images/3-2.png",
-        "/api/reports/2026-q1/images/3-3.png"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": true,
@@ -74,7 +68,13 @@
       "reportChapter": "重点案例复盘",
       "reviewDate": "",
       "handlingStatus": "",
-      "installationAddress": "北辰区科技园区高新大道47号"
+      "installationAddress": "北辰区科技园区高新大道47号",
+      "photos": [
+        "/api/reports/2026-q1/images/3-0.jpg",
+        "/api/reports/2026-q1/images/3-1.png",
+        "/api/reports/2026-q1/images/3-2.png",
+        "/api/reports/2026-q1/images/3-3.png"
+      ]
     },
     {
       "id": 4,
@@ -85,12 +85,6 @@
       "waterVolumeStatus": "涉及，已量化",
       "waterVolume": 4674,
       "description": "400033861，400033860两具防险表未及时开账",
-      "photos": [
-        "/api/reports/2026-q1/images/4-0.jpg",
-        "/api/reports/2026-q1/images/4-1.jpg",
-        "/api/reports/2026-q1/images/4-2.jpg",
-        "/api/reports/2026-q1/images/4-3.jpg"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": true,
@@ -99,7 +93,13 @@
       "reportChapter": "重点案例复盘",
       "reviewDate": "",
       "handlingStatus": "",
-      "installationAddress": "东丽区津塘路与沙柳璐交口西南楼后井"
+      "installationAddress": "东丽区津塘路与沙柳璐交口西南楼后井",
+      "photos": [
+        "/api/reports/2026-q1/images/4-0.jpg",
+        "/api/reports/2026-q1/images/4-1.jpg",
+        "/api/reports/2026-q1/images/4-2.jpg",
+        "/api/reports/2026-q1/images/4-3.jpg"
+      ]
     },
     {
       "id": 5,
@@ -110,12 +110,6 @@
       "waterVolumeStatus": "涉及，已量化",
       "waterVolume": 1320,
       "description": "防险表未开账",
-      "photos": [
-        "/api/reports/2026-q1/images/5-0.jpg",
-        "/api/reports/2026-q1/images/5-1.jpg",
-        "/api/reports/2026-q1/images/5-2.png",
-        "/api/reports/2026-q1/images/5-3.png"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": true,
@@ -124,7 +118,13 @@
       "reportChapter": "重点案例复盘",
       "reviewDate": "",
       "handlingStatus": "",
-      "installationAddress": "天津市河东区二号桥街沙柳南路东侧地块B地块南开公能小学东门进门右绿地内井"
+      "installationAddress": "天津市河东区二号桥街沙柳南路东侧地块B地块南开公能小学东门进门右绿地内井",
+      "photos": [
+        "/api/reports/2026-q1/images/5-0.jpg",
+        "/api/reports/2026-q1/images/5-1.jpg",
+        "/api/reports/2026-q1/images/5-2.png",
+        "/api/reports/2026-q1/images/5-3.png"
+      ]
     },
     {
       "id": 6,
@@ -135,11 +135,6 @@
       "waterVolumeStatus": "涉及，已量化",
       "waterVolume": 642,
       "description": "照片翻拍 现场水表漏水",
-      "photos": [
-        "/api/reports/2026-q1/images/6-0.jpg",
-        "/api/reports/2026-q1/images/6-1.png",
-        "/api/reports/2026-q1/images/6-2.png"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": true,
@@ -148,7 +143,12 @@
       "reportChapter": "重点案例复盘",
       "reviewDate": "",
       "handlingStatus": "",
-      "installationAddress": "北郊果园朝阳楼36号楼旁"
+      "installationAddress": "北郊果园朝阳楼36号楼旁",
+      "photos": [
+        "/api/reports/2026-q1/images/6-0.jpg",
+        "/api/reports/2026-q1/images/6-1.png",
+        "/api/reports/2026-q1/images/6-2.png"
+      ]
     },
     {
       "id": 7,
@@ -159,11 +159,6 @@
       "waterVolumeStatus": "涉及，已量化",
       "waterVolume": 624,
       "description": "远传水表水量少 不去现场解码 现场远传数据水表不上传数据",
-      "photos": [
-        "/api/reports/2026-q1/images/7-0.jpg",
-        "/api/reports/2026-q1/images/7-1.png",
-        "/api/reports/2026-q1/images/7-2.png"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": true,
@@ -172,7 +167,12 @@
       "reportChapter": "重点案例复盘",
       "reviewDate": "",
       "handlingStatus": "",
-      "installationAddress": "北辰区刘安庄工业区佳丰道天仪数控旁"
+      "installationAddress": "北辰区刘安庄工业区佳丰道天仪数控旁",
+      "photos": [
+        "/api/reports/2026-q1/images/7-0.jpg",
+        "/api/reports/2026-q1/images/7-1.png",
+        "/api/reports/2026-q1/images/7-2.png"
+      ]
     },
     {
       "id": 8,
@@ -183,11 +183,6 @@
       "waterVolumeStatus": "涉及，已量化",
       "waterVolume": 401,
       "description": "此表长期找不到表状态，2026年3月找到水表，指数401，未开过账，现已欠费落表",
-      "photos": [
-        "/api/reports/2026-q1/images/8-0.jpg",
-        "/api/reports/2026-q1/images/8-1.jpg",
-        "/api/reports/2026-q1/images/8-2.jpg"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": true,
@@ -196,7 +191,12 @@
       "reportChapter": "重点案例复盘",
       "reviewDate": "",
       "handlingStatus": "",
-      "installationAddress": "河东区东丽湖融湖景苑135号楼后南侧护栏旁井"
+      "installationAddress": "河东区东丽湖融湖景苑135号楼后南侧护栏旁井",
+      "photos": [
+        "/api/reports/2026-q1/images/8-0.jpg",
+        "/api/reports/2026-q1/images/8-1.jpg",
+        "/api/reports/2026-q1/images/8-2.jpg"
+      ]
     },
     {
       "id": 9,
@@ -207,11 +207,6 @@
       "waterVolumeStatus": "涉及，暂无法量化",
       "waterVolume": null,
       "description": "此表在2025年8月表停，现场为学校用水，进账日期正值放假，水量 下降以为正常，故未解码，现场复核为表停，指数倒回83吨，后班组估数进账并下换表。",
-      "photos": [
-        "/api/reports/2026-q1/images/9-0.jpg",
-        "/api/reports/2026-q1/images/9-1.jpg",
-        "/api/reports/2026-q1/images/9-2.jpg"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -220,7 +215,12 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "2025-08-11",
       "handlingStatus": "",
-      "installationAddress": "卫国道崂山道进门右手第三楼右侧井"
+      "installationAddress": "卫国道崂山道进门右手第三楼右侧井",
+      "photos": [
+        "/api/reports/2026-q1/images/9-0.jpg",
+        "/api/reports/2026-q1/images/9-1.jpg",
+        "/api/reports/2026-q1/images/9-2.jpg"
+      ]
     },
     {
       "id": 10,
@@ -231,11 +231,6 @@
       "waterVolumeStatus": "涉及，已量化",
       "waterVolume": 7,
       "description": "当天压车直接估数进账 没有二次去现场  转天复核见到水表",
-      "photos": [
-        "/api/reports/2026-q1/images/10-0.jpg",
-        "/api/reports/2026-q1/images/10-1.png",
-        "/api/reports/2026-q1/images/10-2.png"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -244,7 +239,12 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "",
       "handlingStatus": "",
-      "installationAddress": "北辰京津公路金鹏里3门底商"
+      "installationAddress": "北辰京津公路金鹏里3门底商",
+      "photos": [
+        "/api/reports/2026-q1/images/10-0.jpg",
+        "/api/reports/2026-q1/images/10-1.png",
+        "/api/reports/2026-q1/images/10-2.png"
+      ]
     },
     {
       "id": 11,
@@ -255,10 +255,6 @@
       "waterVolumeStatus": "涉及，暂无法量化",
       "waterVolume": null,
       "description": "因压井和其他问题，没有见表，多次估数，开账不正常。",
-      "photos": [
-        "/api/reports/2026-q1/images/11-0.jpg",
-        "/api/reports/2026-q1/images/11-1.jpg"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -267,7 +263,11 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "",
       "handlingStatus": "",
-      "installationAddress": "东丽区张贵庄路沿线登州南路"
+      "installationAddress": "东丽区张贵庄路沿线登州南路",
+      "photos": [
+        "/api/reports/2026-q1/images/11-0.jpg",
+        "/api/reports/2026-q1/images/11-1.jpg"
+      ]
     },
     {
       "id": 12,
@@ -278,10 +278,6 @@
       "waterVolumeStatus": "涉及，已量化",
       "waterVolume": 100,
       "description": "多看100吨，内审时退回并改正",
-      "photos": [
-        "/api/reports/2026-q1/images/12-0.png",
-        "/api/reports/2026-q1/images/12-1.png"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -290,7 +286,11 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "2026-01-07",
       "handlingStatus": "",
-      "installationAddress": "（北）平安街工地进门办公楼下井"
+      "installationAddress": "（北）平安街工地进门办公楼下井",
+      "photos": [
+        "/api/reports/2026-q1/images/12-0.png",
+        "/api/reports/2026-q1/images/12-1.png"
+      ]
     },
     {
       "id": 13,
@@ -301,12 +301,6 @@
       "waterVolumeStatus": "涉及，已量化",
       "waterVolume": 84,
       "description": "有表未验",
-      "photos": [
-        "/api/reports/2026-q1/images/13-0.jpg",
-        "/api/reports/2026-q1/images/13-1.jpg",
-        "/api/reports/2026-q1/images/13-2.jpg",
-        "/api/reports/2026-q1/images/13-3.jpg"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -315,7 +309,13 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "",
       "handlingStatus": "",
-      "installationAddress": "榆关道25 号左屋内井"
+      "installationAddress": "榆关道25 号左屋内井",
+      "photos": [
+        "/api/reports/2026-q1/images/13-0.jpg",
+        "/api/reports/2026-q1/images/13-1.jpg",
+        "/api/reports/2026-q1/images/13-2.jpg",
+        "/api/reports/2026-q1/images/13-3.jpg"
+      ]
     },
     {
       "id": 14,
@@ -326,12 +326,6 @@
       "waterVolumeStatus": "涉及，已量化",
       "waterVolume": 76,
       "description": "此防险表长期找不到表状态，3月找到水表，指数76，未开过水量，现场为废弃空院，长期锁门。",
-      "photos": [
-        "/api/reports/2026-q1/images/14-0.jpg",
-        "/api/reports/2026-q1/images/14-1.jpg",
-        "/api/reports/2026-q1/images/14-2.jpg",
-        "/api/reports/2026-q1/images/14-3.jpg"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -340,7 +334,13 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "",
       "handlingStatus": "",
-      "installationAddress": "天津市东丽区东丽湖街汇智环路与天仁路交口公交东站进门左手到头墙根下"
+      "installationAddress": "天津市东丽区东丽湖街汇智环路与天仁路交口公交东站进门左手到头墙根下",
+      "photos": [
+        "/api/reports/2026-q1/images/14-0.jpg",
+        "/api/reports/2026-q1/images/14-1.jpg",
+        "/api/reports/2026-q1/images/14-2.jpg",
+        "/api/reports/2026-q1/images/14-3.jpg"
+      ]
     },
     {
       "id": 15,
@@ -351,12 +351,6 @@
       "waterVolumeStatus": "涉及，已量化",
       "waterVolume": 22,
       "description": "有表未验",
-      "photos": [
-        "/api/reports/2026-q1/images/15-0.jpg",
-        "/api/reports/2026-q1/images/15-1.jpg",
-        "/api/reports/2026-q1/images/15-2.jpg",
-        "/api/reports/2026-q1/images/15-3.jpg"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -365,7 +359,13 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "",
       "handlingStatus": "",
-      "installationAddress": "志成道13号大院浴池"
+      "installationAddress": "志成道13号大院浴池",
+      "photos": [
+        "/api/reports/2026-q1/images/15-0.jpg",
+        "/api/reports/2026-q1/images/15-1.jpg",
+        "/api/reports/2026-q1/images/15-2.jpg",
+        "/api/reports/2026-q1/images/15-3.jpg"
+      ]
     },
     {
       "id": 16,
@@ -376,12 +376,6 @@
       "waterVolumeStatus": "涉及，已量化",
       "waterVolume": 0,
       "description": "此表长期找不到表状态，2026年3月找到水表，指数1，现场废弃空院无人用水。",
-      "photos": [
-        "/api/reports/2026-q1/images/16-0.jpg",
-        "/api/reports/2026-q1/images/16-1.jpg",
-        "/api/reports/2026-q1/images/16-2.jpg",
-        "/api/reports/2026-q1/images/16-3.png"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -390,7 +384,13 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "",
       "handlingStatus": "",
-      "installationAddress": "天津市东丽区东丽湖街汇智环路与天仁路交口公交东站进门左手到头墙根下"
+      "installationAddress": "天津市东丽区东丽湖街汇智环路与天仁路交口公交东站进门左手到头墙根下",
+      "photos": [
+        "/api/reports/2026-q1/images/16-0.jpg",
+        "/api/reports/2026-q1/images/16-1.jpg",
+        "/api/reports/2026-q1/images/16-2.jpg",
+        "/api/reports/2026-q1/images/16-3.png"
+      ]
     },
     {
       "id": 17,
@@ -401,11 +401,6 @@
       "waterVolumeStatus": "涉及，暂无法量化",
       "waterVolume": null,
       "description": "特业水表90003423月用量低日常使用相邻水表900034224（小价水表）作为特业用水",
-      "photos": [
-        "/api/reports/2026-q1/images/17-0.png",
-        "/api/reports/2026-q1/images/17-1.png",
-        "/api/reports/2026-q1/images/17-2.png"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -414,7 +409,12 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "",
       "handlingStatus": "",
-      "installationAddress": "天津市东丽区华明街迎宾商业中心1号楼后2门前井同井右表"
+      "installationAddress": "天津市东丽区华明街迎宾商业中心1号楼后2门前井同井右表",
+      "photos": [
+        "/api/reports/2026-q1/images/17-0.png",
+        "/api/reports/2026-q1/images/17-1.png",
+        "/api/reports/2026-q1/images/17-2.png"
+      ]
     },
     {
       "id": 18,
@@ -425,11 +425,6 @@
       "waterVolumeStatus": "涉及，暂无法量化",
       "waterVolume": null,
       "description": "特业水表初始安装位置变动，商户私自改管后，抄表时未发现异常",
-      "photos": [
-        "/api/reports/2026-q1/images/18-0.png",
-        "/api/reports/2026-q1/images/18-1.jpg",
-        "/api/reports/2026-q1/images/18-2.jpg"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -438,7 +433,12 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "",
       "handlingStatus": "",
-      "installationAddress": "天津市河东区东新街沙柳北路香山道地铁站A口"
+      "installationAddress": "天津市河东区东新街沙柳北路香山道地铁站A口",
+      "photos": [
+        "/api/reports/2026-q1/images/18-0.png",
+        "/api/reports/2026-q1/images/18-1.jpg",
+        "/api/reports/2026-q1/images/18-2.jpg"
+      ]
     },
     {
       "id": 19,
@@ -449,11 +449,6 @@
       "waterVolumeStatus": "涉及，暂无法量化",
       "waterVolume": null,
       "description": "此表长期增加抄表状态，200口径，5月现场指数55741，水表不转，属于大表低流量问题，未能更换水表或缩径。",
-      "photos": [
-        "/api/reports/2026-q1/images/19-0.jpg",
-        "/api/reports/2026-q1/images/19-1.jpg",
-        "/api/reports/2026-q1/images/19-2.jpg"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -462,7 +457,12 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "2026-05-20",
       "handlingStatus": "",
-      "installationAddress": "程林庄工业区进门左拐"
+      "installationAddress": "程林庄工业区进门左拐",
+      "photos": [
+        "/api/reports/2026-q1/images/19-0.jpg",
+        "/api/reports/2026-q1/images/19-1.jpg",
+        "/api/reports/2026-q1/images/19-2.jpg"
+      ]
     },
     {
       "id": 20,
@@ -473,11 +473,6 @@
       "waterVolumeStatus": "不涉及水量影响",
       "waterVolume": null,
       "description": "此表为防险表，近期有用水情况，防险表指数为0，应改指数，方便辨别用水情况和开水量。",
-      "photos": [
-        "/api/reports/2026-q1/images/20-0.png",
-        "/api/reports/2026-q1/images/20-1.png",
-        "/api/reports/2026-q1/images/20-2.jpg"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -486,7 +481,12 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "2026-05-09",
       "handlingStatus": "",
-      "installationAddress": "东丽区津汉公路华明工业园弘顺路"
+      "installationAddress": "东丽区津汉公路华明工业园弘顺路",
+      "photos": [
+        "/api/reports/2026-q1/images/20-0.png",
+        "/api/reports/2026-q1/images/20-1.png",
+        "/api/reports/2026-q1/images/20-2.jpg"
+      ]
     },
     {
       "id": 21,
@@ -497,10 +497,6 @@
       "waterVolumeStatus": "不涉及水量影响",
       "waterVolume": null,
       "description": "此表长期盘破，无指不开或暂时落表进账，此表空房，长期无人用水，应去现场落表。",
-      "photos": [
-        "/api/reports/2026-q1/images/21-0.png",
-        "/api/reports/2026-q1/images/21-1.jpg"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -509,7 +505,11 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "2026-05-08",
       "handlingStatus": "",
-      "installationAddress": "河东区华明街星港湾1号楼后东四井同井左表"
+      "installationAddress": "河东区华明街星港湾1号楼后东四井同井左表",
+      "photos": [
+        "/api/reports/2026-q1/images/21-0.png",
+        "/api/reports/2026-q1/images/21-1.jpg"
+      ]
     },
     {
       "id": 22,
@@ -520,11 +520,6 @@
       "waterVolumeStatus": "涉及，暂无法量化",
       "waterVolume": null,
       "description": "50165口径50表现场不过水，截门关闭。50166防险表每月用水，将防险表每月指数开账到50165表上。造成查错表，开错账的情况。",
-      "photos": [
-        "/api/reports/2026-q1/images/22-0.jpg",
-        "/api/reports/2026-q1/images/22-1.jpg",
-        "/api/reports/2026-q1/images/22-2.jpg"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -533,7 +528,12 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "",
       "handlingStatus": "",
-      "installationAddress": "天津市东丽区一号桥街地毯厂路23号东门门卫后井"
+      "installationAddress": "天津市东丽区一号桥街地毯厂路23号东门门卫后井",
+      "photos": [
+        "/api/reports/2026-q1/images/22-0.jpg",
+        "/api/reports/2026-q1/images/22-1.jpg",
+        "/api/reports/2026-q1/images/22-2.jpg"
+      ]
     },
     {
       "id": 23,
@@ -544,11 +544,6 @@
       "waterVolumeStatus": "涉及，暂无法量化",
       "waterVolume": null,
       "description": "线路外水表，追缴水费，调入地表按月抄收",
-      "photos": [
-        "/api/reports/2026-q1/images/23-0.jpg",
-        "/api/reports/2026-q1/images/23-1.jpg",
-        "/api/reports/2026-q1/images/23-2.jpg"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -557,7 +552,12 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "",
       "handlingStatus": "",
-      "installationAddress": "北/北安道与民主道交口伴云里5门"
+      "installationAddress": "北/北安道与民主道交口伴云里5门",
+      "photos": [
+        "/api/reports/2026-q1/images/23-0.jpg",
+        "/api/reports/2026-q1/images/23-1.jpg",
+        "/api/reports/2026-q1/images/23-2.jpg"
+      ]
     }
   ],
   "keyCases": [
@@ -580,11 +580,6 @@
       "waterVolumeStatus": "涉及，暂无法量化",
       "waterVolume": null,
       "description": "此表在2025年8月表停，现场为学校用水，进账日期正值放假，水量 下降以为正常，故未解码，现场复核为表停，指数倒回83吨，后班组估数进账并下换表。",
-      "photos": [
-        "/api/reports/2026-q1/images/9-0.jpg",
-        "/api/reports/2026-q1/images/9-1.jpg",
-        "/api/reports/2026-q1/images/9-2.jpg"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -593,7 +588,12 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "2025-08-11",
       "handlingStatus": "",
-      "installationAddress": "卫国道崂山道进门右手第三楼右侧井"
+      "installationAddress": "卫国道崂山道进门右手第三楼右侧井",
+      "photos": [
+        "/api/reports/2026-q1/images/9-0.jpg",
+        "/api/reports/2026-q1/images/9-1.jpg",
+        "/api/reports/2026-q1/images/9-2.jpg"
+      ]
     },
     {
       "id": 10,
@@ -604,11 +604,6 @@
       "waterVolumeStatus": "涉及，已量化",
       "waterVolume": 7,
       "description": "当天压车直接估数进账 没有二次去现场  转天复核见到水表",
-      "photos": [
-        "/api/reports/2026-q1/images/10-0.jpg",
-        "/api/reports/2026-q1/images/10-1.png",
-        "/api/reports/2026-q1/images/10-2.png"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -617,7 +612,12 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "",
       "handlingStatus": "",
-      "installationAddress": "北辰京津公路金鹏里3门底商"
+      "installationAddress": "北辰京津公路金鹏里3门底商",
+      "photos": [
+        "/api/reports/2026-q1/images/10-0.jpg",
+        "/api/reports/2026-q1/images/10-1.png",
+        "/api/reports/2026-q1/images/10-2.png"
+      ]
     },
     {
       "id": 11,
@@ -628,10 +628,6 @@
       "waterVolumeStatus": "涉及，暂无法量化",
       "waterVolume": null,
       "description": "因压井和其他问题，没有见表，多次估数，开账不正常。",
-      "photos": [
-        "/api/reports/2026-q1/images/11-0.jpg",
-        "/api/reports/2026-q1/images/11-1.jpg"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -640,7 +636,11 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "",
       "handlingStatus": "",
-      "installationAddress": "东丽区张贵庄路沿线登州南路"
+      "installationAddress": "东丽区张贵庄路沿线登州南路",
+      "photos": [
+        "/api/reports/2026-q1/images/11-0.jpg",
+        "/api/reports/2026-q1/images/11-1.jpg"
+      ]
     },
     {
       "id": 12,
@@ -651,10 +651,6 @@
       "waterVolumeStatus": "涉及，已量化",
       "waterVolume": 100,
       "description": "多看100吨，内审时退回并改正",
-      "photos": [
-        "/api/reports/2026-q1/images/12-0.png",
-        "/api/reports/2026-q1/images/12-1.png"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -663,7 +659,11 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "2026-01-07",
       "handlingStatus": "",
-      "installationAddress": "（北）平安街工地进门办公楼下井"
+      "installationAddress": "（北）平安街工地进门办公楼下井",
+      "photos": [
+        "/api/reports/2026-q1/images/12-0.png",
+        "/api/reports/2026-q1/images/12-1.png"
+      ]
     },
     {
       "id": 13,
@@ -674,12 +674,6 @@
       "waterVolumeStatus": "涉及，已量化",
       "waterVolume": 84,
       "description": "有表未验",
-      "photos": [
-        "/api/reports/2026-q1/images/13-0.jpg",
-        "/api/reports/2026-q1/images/13-1.jpg",
-        "/api/reports/2026-q1/images/13-2.jpg",
-        "/api/reports/2026-q1/images/13-3.jpg"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -688,7 +682,13 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "",
       "handlingStatus": "",
-      "installationAddress": "榆关道25 号左屋内井"
+      "installationAddress": "榆关道25 号左屋内井",
+      "photos": [
+        "/api/reports/2026-q1/images/13-0.jpg",
+        "/api/reports/2026-q1/images/13-1.jpg",
+        "/api/reports/2026-q1/images/13-2.jpg",
+        "/api/reports/2026-q1/images/13-3.jpg"
+      ]
     },
     {
       "id": 14,
@@ -699,12 +699,6 @@
       "waterVolumeStatus": "涉及，已量化",
       "waterVolume": 76,
       "description": "此防险表长期找不到表状态，3月找到水表，指数76，未开过水量，现场为废弃空院，长期锁门。",
-      "photos": [
-        "/api/reports/2026-q1/images/14-0.jpg",
-        "/api/reports/2026-q1/images/14-1.jpg",
-        "/api/reports/2026-q1/images/14-2.jpg",
-        "/api/reports/2026-q1/images/14-3.jpg"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -713,7 +707,13 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "",
       "handlingStatus": "",
-      "installationAddress": "天津市东丽区东丽湖街汇智环路与天仁路交口公交东站进门左手到头墙根下"
+      "installationAddress": "天津市东丽区东丽湖街汇智环路与天仁路交口公交东站进门左手到头墙根下",
+      "photos": [
+        "/api/reports/2026-q1/images/14-0.jpg",
+        "/api/reports/2026-q1/images/14-1.jpg",
+        "/api/reports/2026-q1/images/14-2.jpg",
+        "/api/reports/2026-q1/images/14-3.jpg"
+      ]
     },
     {
       "id": 15,
@@ -724,12 +724,6 @@
       "waterVolumeStatus": "涉及，已量化",
       "waterVolume": 22,
       "description": "有表未验",
-      "photos": [
-        "/api/reports/2026-q1/images/15-0.jpg",
-        "/api/reports/2026-q1/images/15-1.jpg",
-        "/api/reports/2026-q1/images/15-2.jpg",
-        "/api/reports/2026-q1/images/15-3.jpg"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -738,7 +732,13 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "",
       "handlingStatus": "",
-      "installationAddress": "志成道13号大院浴池"
+      "installationAddress": "志成道13号大院浴池",
+      "photos": [
+        "/api/reports/2026-q1/images/15-0.jpg",
+        "/api/reports/2026-q1/images/15-1.jpg",
+        "/api/reports/2026-q1/images/15-2.jpg",
+        "/api/reports/2026-q1/images/15-3.jpg"
+      ]
     },
     {
       "id": 16,
@@ -749,12 +749,6 @@
       "waterVolumeStatus": "涉及，已量化",
       "waterVolume": 0,
       "description": "此表长期找不到表状态，2026年3月找到水表，指数1，现场废弃空院无人用水。",
-      "photos": [
-        "/api/reports/2026-q1/images/16-0.jpg",
-        "/api/reports/2026-q1/images/16-1.jpg",
-        "/api/reports/2026-q1/images/16-2.jpg",
-        "/api/reports/2026-q1/images/16-3.png"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -763,7 +757,13 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "",
       "handlingStatus": "",
-      "installationAddress": "天津市东丽区东丽湖街汇智环路与天仁路交口公交东站进门左手到头墙根下"
+      "installationAddress": "天津市东丽区东丽湖街汇智环路与天仁路交口公交东站进门左手到头墙根下",
+      "photos": [
+        "/api/reports/2026-q1/images/16-0.jpg",
+        "/api/reports/2026-q1/images/16-1.jpg",
+        "/api/reports/2026-q1/images/16-2.jpg",
+        "/api/reports/2026-q1/images/16-3.png"
+      ]
     },
     {
       "id": 17,
@@ -774,11 +774,6 @@
       "waterVolumeStatus": "涉及，暂无法量化",
       "waterVolume": null,
       "description": "特业水表90003423月用量低日常使用相邻水表900034224（小价水表）作为特业用水",
-      "photos": [
-        "/api/reports/2026-q1/images/17-0.png",
-        "/api/reports/2026-q1/images/17-1.png",
-        "/api/reports/2026-q1/images/17-2.png"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -787,7 +782,12 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "",
       "handlingStatus": "",
-      "installationAddress": "天津市东丽区华明街迎宾商业中心1号楼后2门前井同井右表"
+      "installationAddress": "天津市东丽区华明街迎宾商业中心1号楼后2门前井同井右表",
+      "photos": [
+        "/api/reports/2026-q1/images/17-0.png",
+        "/api/reports/2026-q1/images/17-1.png",
+        "/api/reports/2026-q1/images/17-2.png"
+      ]
     },
     {
       "id": 18,
@@ -798,11 +798,6 @@
       "waterVolumeStatus": "涉及，暂无法量化",
       "waterVolume": null,
       "description": "特业水表初始安装位置变动，商户私自改管后，抄表时未发现异常",
-      "photos": [
-        "/api/reports/2026-q1/images/18-0.png",
-        "/api/reports/2026-q1/images/18-1.jpg",
-        "/api/reports/2026-q1/images/18-2.jpg"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -811,7 +806,12 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "",
       "handlingStatus": "",
-      "installationAddress": "天津市河东区东新街沙柳北路香山道地铁站A口"
+      "installationAddress": "天津市河东区东新街沙柳北路香山道地铁站A口",
+      "photos": [
+        "/api/reports/2026-q1/images/18-0.png",
+        "/api/reports/2026-q1/images/18-1.jpg",
+        "/api/reports/2026-q1/images/18-2.jpg"
+      ]
     },
     {
       "id": 19,
@@ -822,11 +822,6 @@
       "waterVolumeStatus": "涉及，暂无法量化",
       "waterVolume": null,
       "description": "此表长期增加抄表状态，200口径，5月现场指数55741，水表不转，属于大表低流量问题，未能更换水表或缩径。",
-      "photos": [
-        "/api/reports/2026-q1/images/19-0.jpg",
-        "/api/reports/2026-q1/images/19-1.jpg",
-        "/api/reports/2026-q1/images/19-2.jpg"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -835,7 +830,12 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "2026-05-20",
       "handlingStatus": "",
-      "installationAddress": "程林庄工业区进门左拐"
+      "installationAddress": "程林庄工业区进门左拐",
+      "photos": [
+        "/api/reports/2026-q1/images/19-0.jpg",
+        "/api/reports/2026-q1/images/19-1.jpg",
+        "/api/reports/2026-q1/images/19-2.jpg"
+      ]
     },
     {
       "id": 20,
@@ -846,11 +846,6 @@
       "waterVolumeStatus": "不涉及水量影响",
       "waterVolume": null,
       "description": "此表为防险表，近期有用水情况，防险表指数为0，应改指数，方便辨别用水情况和开水量。",
-      "photos": [
-        "/api/reports/2026-q1/images/20-0.png",
-        "/api/reports/2026-q1/images/20-1.png",
-        "/api/reports/2026-q1/images/20-2.jpg"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -859,7 +854,12 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "2026-05-09",
       "handlingStatus": "",
-      "installationAddress": "东丽区津汉公路华明工业园弘顺路"
+      "installationAddress": "东丽区津汉公路华明工业园弘顺路",
+      "photos": [
+        "/api/reports/2026-q1/images/20-0.png",
+        "/api/reports/2026-q1/images/20-1.png",
+        "/api/reports/2026-q1/images/20-2.jpg"
+      ]
     },
     {
       "id": 21,
@@ -870,10 +870,6 @@
       "waterVolumeStatus": "不涉及水量影响",
       "waterVolume": null,
       "description": "此表长期盘破，无指不开或暂时落表进账，此表空房，长期无人用水，应去现场落表。",
-      "photos": [
-        "/api/reports/2026-q1/images/21-0.png",
-        "/api/reports/2026-q1/images/21-1.jpg"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -882,7 +878,11 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "2026-05-08",
       "handlingStatus": "",
-      "installationAddress": "河东区华明街星港湾1号楼后东四井同井左表"
+      "installationAddress": "河东区华明街星港湾1号楼后东四井同井左表",
+      "photos": [
+        "/api/reports/2026-q1/images/21-0.png",
+        "/api/reports/2026-q1/images/21-1.jpg"
+      ]
     },
     {
       "id": 22,
@@ -893,11 +893,6 @@
       "waterVolumeStatus": "涉及，暂无法量化",
       "waterVolume": null,
       "description": "50165口径50表现场不过水，截门关闭。50166防险表每月用水，将防险表每月指数开账到50165表上。造成查错表，开错账的情况。",
-      "photos": [
-        "/api/reports/2026-q1/images/22-0.jpg",
-        "/api/reports/2026-q1/images/22-1.jpg",
-        "/api/reports/2026-q1/images/22-2.jpg"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -906,7 +901,12 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "",
       "handlingStatus": "",
-      "installationAddress": "天津市东丽区一号桥街地毯厂路23号东门门卫后井"
+      "installationAddress": "天津市东丽区一号桥街地毯厂路23号东门门卫后井",
+      "photos": [
+        "/api/reports/2026-q1/images/22-0.jpg",
+        "/api/reports/2026-q1/images/22-1.jpg",
+        "/api/reports/2026-q1/images/22-2.jpg"
+      ]
     },
     {
       "id": 23,
@@ -917,11 +917,6 @@
       "waterVolumeStatus": "涉及，暂无法量化",
       "waterVolume": null,
       "description": "线路外水表，追缴水费，调入地表按月抄收",
-      "photos": [
-        "/api/reports/2026-q1/images/23-0.jpg",
-        "/api/reports/2026-q1/images/23-1.jpg",
-        "/api/reports/2026-q1/images/23-2.jpg"
-      ],
       "includedInReport": true,
       "reportPeriod": "2026年第一季度",
       "isKeyCase": false,
@@ -930,7 +925,12 @@
       "reportChapter": "典型案例复盘",
       "reviewDate": "",
       "handlingStatus": "",
-      "installationAddress": "北/北安道与民主道交口伴云里5门"
+      "installationAddress": "北/北安道与民主道交口伴云里5门",
+      "photos": [
+        "/api/reports/2026-q1/images/23-0.jpg",
+        "/api/reports/2026-q1/images/23-1.jpg",
+        "/api/reports/2026-q1/images/23-2.jpg"
+      ]
     }
   ],
   "typicalCasePages": [
@@ -944,11 +944,6 @@
         "waterVolumeStatus": "涉及，暂无法量化",
         "waterVolume": null,
         "description": "此表在2025年8月表停，现场为学校用水，进账日期正值放假，水量 下降以为正常，故未解码，现场复核为表停，指数倒回83吨，后班组估数进账并下换表。",
-        "photos": [
-          "/api/reports/2026-q1/images/9-0.jpg",
-          "/api/reports/2026-q1/images/9-1.jpg",
-          "/api/reports/2026-q1/images/9-2.jpg"
-        ],
         "includedInReport": true,
         "reportPeriod": "2026年第一季度",
         "isKeyCase": false,
@@ -957,7 +952,12 @@
         "reportChapter": "典型案例复盘",
         "reviewDate": "2025-08-11",
         "handlingStatus": "",
-        "installationAddress": "卫国道崂山道进门右手第三楼右侧井"
+        "installationAddress": "卫国道崂山道进门右手第三楼右侧井",
+        "photos": [
+          "/api/reports/2026-q1/images/9-0.jpg",
+          "/api/reports/2026-q1/images/9-1.jpg",
+          "/api/reports/2026-q1/images/9-2.jpg"
+        ]
       },
       {
         "id": 10,
@@ -968,11 +968,6 @@
         "waterVolumeStatus": "涉及，已量化",
         "waterVolume": 7,
         "description": "当天压车直接估数进账 没有二次去现场  转天复核见到水表",
-        "photos": [
-          "/api/reports/2026-q1/images/10-0.jpg",
-          "/api/reports/2026-q1/images/10-1.png",
-          "/api/reports/2026-q1/images/10-2.png"
-        ],
         "includedInReport": true,
         "reportPeriod": "2026年第一季度",
         "isKeyCase": false,
@@ -981,7 +976,12 @@
         "reportChapter": "典型案例复盘",
         "reviewDate": "",
         "handlingStatus": "",
-        "installationAddress": "北辰京津公路金鹏里3门底商"
+        "installationAddress": "北辰京津公路金鹏里3门底商",
+        "photos": [
+          "/api/reports/2026-q1/images/10-0.jpg",
+          "/api/reports/2026-q1/images/10-1.png",
+          "/api/reports/2026-q1/images/10-2.png"
+        ]
       },
       {
         "id": 11,
@@ -992,10 +992,6 @@
         "waterVolumeStatus": "涉及，暂无法量化",
         "waterVolume": null,
         "description": "因压井和其他问题，没有见表，多次估数，开账不正常。",
-        "photos": [
-          "/api/reports/2026-q1/images/11-0.jpg",
-          "/api/reports/2026-q1/images/11-1.jpg"
-        ],
         "includedInReport": true,
         "reportPeriod": "2026年第一季度",
         "isKeyCase": false,
@@ -1004,7 +1000,11 @@
         "reportChapter": "典型案例复盘",
         "reviewDate": "",
         "handlingStatus": "",
-        "installationAddress": "东丽区张贵庄路沿线登州南路"
+        "installationAddress": "东丽区张贵庄路沿线登州南路",
+        "photos": [
+          "/api/reports/2026-q1/images/11-0.jpg",
+          "/api/reports/2026-q1/images/11-1.jpg"
+        ]
       },
       {
         "id": 12,
@@ -1015,10 +1015,6 @@
         "waterVolumeStatus": "涉及，已量化",
         "waterVolume": 100,
         "description": "多看100吨，内审时退回并改正",
-        "photos": [
-          "/api/reports/2026-q1/images/12-0.png",
-          "/api/reports/2026-q1/images/12-1.png"
-        ],
         "includedInReport": true,
         "reportPeriod": "2026年第一季度",
         "isKeyCase": false,
@@ -1027,7 +1023,11 @@
         "reportChapter": "典型案例复盘",
         "reviewDate": "2026-01-07",
         "handlingStatus": "",
-        "installationAddress": "（北）平安街工地进门办公楼下井"
+        "installationAddress": "（北）平安街工地进门办公楼下井",
+        "photos": [
+          "/api/reports/2026-q1/images/12-0.png",
+          "/api/reports/2026-q1/images/12-1.png"
+        ]
       },
       {
         "id": 13,
@@ -1038,12 +1038,6 @@
         "waterVolumeStatus": "涉及，已量化",
         "waterVolume": 84,
         "description": "有表未验",
-        "photos": [
-          "/api/reports/2026-q1/images/13-0.jpg",
-          "/api/reports/2026-q1/images/13-1.jpg",
-          "/api/reports/2026-q1/images/13-2.jpg",
-          "/api/reports/2026-q1/images/13-3.jpg"
-        ],
         "includedInReport": true,
         "reportPeriod": "2026年第一季度",
         "isKeyCase": false,
@@ -1052,7 +1046,13 @@
         "reportChapter": "典型案例复盘",
         "reviewDate": "",
         "handlingStatus": "",
-        "installationAddress": "榆关道25 号左屋内井"
+        "installationAddress": "榆关道25 号左屋内井",
+        "photos": [
+          "/api/reports/2026-q1/images/13-0.jpg",
+          "/api/reports/2026-q1/images/13-1.jpg",
+          "/api/reports/2026-q1/images/13-2.jpg",
+          "/api/reports/2026-q1/images/13-3.jpg"
+        ]
       },
       {
         "id": 14,
@@ -1063,12 +1063,6 @@
         "waterVolumeStatus": "涉及，已量化",
         "waterVolume": 76,
         "description": "此防险表长期找不到表状态，3月找到水表，指数76，未开过水量，现场为废弃空院，长期锁门。",
-        "photos": [
-          "/api/reports/2026-q1/images/14-0.jpg",
-          "/api/reports/2026-q1/images/14-1.jpg",
-          "/api/reports/2026-q1/images/14-2.jpg",
-          "/api/reports/2026-q1/images/14-3.jpg"
-        ],
         "includedInReport": true,
         "reportPeriod": "2026年第一季度",
         "isKeyCase": false,
@@ -1077,7 +1071,13 @@
         "reportChapter": "典型案例复盘",
         "reviewDate": "",
         "handlingStatus": "",
-        "installationAddress": "天津市东丽区东丽湖街汇智环路与天仁路交口公交东站进门左手到头墙根下"
+        "installationAddress": "天津市东丽区东丽湖街汇智环路与天仁路交口公交东站进门左手到头墙根下",
+        "photos": [
+          "/api/reports/2026-q1/images/14-0.jpg",
+          "/api/reports/2026-q1/images/14-1.jpg",
+          "/api/reports/2026-q1/images/14-2.jpg",
+          "/api/reports/2026-q1/images/14-3.jpg"
+        ]
       }
     ],
     [
@@ -1090,12 +1090,6 @@
         "waterVolumeStatus": "涉及，已量化",
         "waterVolume": 22,
         "description": "有表未验",
-        "photos": [
-          "/api/reports/2026-q1/images/15-0.jpg",
-          "/api/reports/2026-q1/images/15-1.jpg",
-          "/api/reports/2026-q1/images/15-2.jpg",
-          "/api/reports/2026-q1/images/15-3.jpg"
-        ],
         "includedInReport": true,
         "reportPeriod": "2026年第一季度",
         "isKeyCase": false,
@@ -1104,7 +1098,13 @@
         "reportChapter": "典型案例复盘",
         "reviewDate": "",
         "handlingStatus": "",
-        "installationAddress": "志成道13号大院浴池"
+        "installationAddress": "志成道13号大院浴池",
+        "photos": [
+          "/api/reports/2026-q1/images/15-0.jpg",
+          "/api/reports/2026-q1/images/15-1.jpg",
+          "/api/reports/2026-q1/images/15-2.jpg",
+          "/api/reports/2026-q1/images/15-3.jpg"
+        ]
       },
       {
         "id": 16,
@@ -1115,12 +1115,6 @@
         "waterVolumeStatus": "涉及，已量化",
         "waterVolume": 0,
         "description": "此表长期找不到表状态，2026年3月找到水表，指数1，现场废弃空院无人用水。",
-        "photos": [
-          "/api/reports/2026-q1/images/16-0.jpg",
-          "/api/reports/2026-q1/images/16-1.jpg",
-          "/api/reports/2026-q1/images/16-2.jpg",
-          "/api/reports/2026-q1/images/16-3.png"
-        ],
         "includedInReport": true,
         "reportPeriod": "2026年第一季度",
         "isKeyCase": false,
@@ -1129,7 +1123,13 @@
         "reportChapter": "典型案例复盘",
         "reviewDate": "",
         "handlingStatus": "",
-        "installationAddress": "天津市东丽区东丽湖街汇智环路与天仁路交口公交东站进门左手到头墙根下"
+        "installationAddress": "天津市东丽区东丽湖街汇智环路与天仁路交口公交东站进门左手到头墙根下",
+        "photos": [
+          "/api/reports/2026-q1/images/16-0.jpg",
+          "/api/reports/2026-q1/images/16-1.jpg",
+          "/api/reports/2026-q1/images/16-2.jpg",
+          "/api/reports/2026-q1/images/16-3.png"
+        ]
       },
       {
         "id": 17,
@@ -1140,11 +1140,6 @@
         "waterVolumeStatus": "涉及，暂无法量化",
         "waterVolume": null,
         "description": "特业水表90003423月用量低日常使用相邻水表900034224（小价水表）作为特业用水",
-        "photos": [
-          "/api/reports/2026-q1/images/17-0.png",
-          "/api/reports/2026-q1/images/17-1.png",
-          "/api/reports/2026-q1/images/17-2.png"
-        ],
         "includedInReport": true,
         "reportPeriod": "2026年第一季度",
         "isKeyCase": false,
@@ -1153,7 +1148,12 @@
         "reportChapter": "典型案例复盘",
         "reviewDate": "",
         "handlingStatus": "",
-        "installationAddress": "天津市东丽区华明街迎宾商业中心1号楼后2门前井同井右表"
+        "installationAddress": "天津市东丽区华明街迎宾商业中心1号楼后2门前井同井右表",
+        "photos": [
+          "/api/reports/2026-q1/images/17-0.png",
+          "/api/reports/2026-q1/images/17-1.png",
+          "/api/reports/2026-q1/images/17-2.png"
+        ]
       },
       {
         "id": 18,
@@ -1164,11 +1164,6 @@
         "waterVolumeStatus": "涉及，暂无法量化",
         "waterVolume": null,
         "description": "特业水表初始安装位置变动，商户私自改管后，抄表时未发现异常",
-        "photos": [
-          "/api/reports/2026-q1/images/18-0.png",
-          "/api/reports/2026-q1/images/18-1.jpg",
-          "/api/reports/2026-q1/images/18-2.jpg"
-        ],
         "includedInReport": true,
         "reportPeriod": "2026年第一季度",
         "isKeyCase": false,
@@ -1177,7 +1172,12 @@
         "reportChapter": "典型案例复盘",
         "reviewDate": "",
         "handlingStatus": "",
-        "installationAddress": "天津市河东区东新街沙柳北路香山道地铁站A口"
+        "installationAddress": "天津市河东区东新街沙柳北路香山道地铁站A口",
+        "photos": [
+          "/api/reports/2026-q1/images/18-0.png",
+          "/api/reports/2026-q1/images/18-1.jpg",
+          "/api/reports/2026-q1/images/18-2.jpg"
+        ]
       },
       {
         "id": 19,
@@ -1188,11 +1188,6 @@
         "waterVolumeStatus": "涉及，暂无法量化",
         "waterVolume": null,
         "description": "此表长期增加抄表状态，200口径，5月现场指数55741，水表不转，属于大表低流量问题，未能更换水表或缩径。",
-        "photos": [
-          "/api/reports/2026-q1/images/19-0.jpg",
-          "/api/reports/2026-q1/images/19-1.jpg",
-          "/api/reports/2026-q1/images/19-2.jpg"
-        ],
         "includedInReport": true,
         "reportPeriod": "2026年第一季度",
         "isKeyCase": false,
@@ -1201,7 +1196,12 @@
         "reportChapter": "典型案例复盘",
         "reviewDate": "2026-05-20",
         "handlingStatus": "",
-        "installationAddress": "程林庄工业区进门左拐"
+        "installationAddress": "程林庄工业区进门左拐",
+        "photos": [
+          "/api/reports/2026-q1/images/19-0.jpg",
+          "/api/reports/2026-q1/images/19-1.jpg",
+          "/api/reports/2026-q1/images/19-2.jpg"
+        ]
       },
       {
         "id": 20,
@@ -1212,11 +1212,6 @@
         "waterVolumeStatus": "不涉及水量影响",
         "waterVolume": null,
         "description": "此表为防险表，近期有用水情况，防险表指数为0，应改指数，方便辨别用水情况和开水量。",
-        "photos": [
-          "/api/reports/2026-q1/images/20-0.png",
-          "/api/reports/2026-q1/images/20-1.png",
-          "/api/reports/2026-q1/images/20-2.jpg"
-        ],
         "includedInReport": true,
         "reportPeriod": "2026年第一季度",
         "isKeyCase": false,
@@ -1225,7 +1220,12 @@
         "reportChapter": "典型案例复盘",
         "reviewDate": "2026-05-09",
         "handlingStatus": "",
-        "installationAddress": "东丽区津汉公路华明工业园弘顺路"
+        "installationAddress": "东丽区津汉公路华明工业园弘顺路",
+        "photos": [
+          "/api/reports/2026-q1/images/20-0.png",
+          "/api/reports/2026-q1/images/20-1.png",
+          "/api/reports/2026-q1/images/20-2.jpg"
+        ]
       }
     ],
     [
@@ -1238,10 +1238,6 @@
         "waterVolumeStatus": "不涉及水量影响",
         "waterVolume": null,
         "description": "此表长期盘破，无指不开或暂时落表进账，此表空房，长期无人用水，应去现场落表。",
-        "photos": [
-          "/api/reports/2026-q1/images/21-0.png",
-          "/api/reports/2026-q1/images/21-1.jpg"
-        ],
         "includedInReport": true,
         "reportPeriod": "2026年第一季度",
         "isKeyCase": false,
@@ -1250,7 +1246,11 @@
         "reportChapter": "典型案例复盘",
         "reviewDate": "2026-05-08",
         "handlingStatus": "",
-        "installationAddress": "河东区华明街星港湾1号楼后东四井同井左表"
+        "installationAddress": "河东区华明街星港湾1号楼后东四井同井左表",
+        "photos": [
+          "/api/reports/2026-q1/images/21-0.png",
+          "/api/reports/2026-q1/images/21-1.jpg"
+        ]
       },
       {
         "id": 22,
@@ -1261,11 +1261,6 @@
         "waterVolumeStatus": "涉及，暂无法量化",
         "waterVolume": null,
         "description": "50165口径50表现场不过水，截门关闭。50166防险表每月用水，将防险表每月指数开账到50165表上。造成查错表，开错账的情况。",
-        "photos": [
-          "/api/reports/2026-q1/images/22-0.jpg",
-          "/api/reports/2026-q1/images/22-1.jpg",
-          "/api/reports/2026-q1/images/22-2.jpg"
-        ],
         "includedInReport": true,
         "reportPeriod": "2026年第一季度",
         "isKeyCase": false,
@@ -1274,7 +1269,12 @@
         "reportChapter": "典型案例复盘",
         "reviewDate": "",
         "handlingStatus": "",
-        "installationAddress": "天津市东丽区一号桥街地毯厂路23号东门门卫后井"
+        "installationAddress": "天津市东丽区一号桥街地毯厂路23号东门门卫后井",
+        "photos": [
+          "/api/reports/2026-q1/images/22-0.jpg",
+          "/api/reports/2026-q1/images/22-1.jpg",
+          "/api/reports/2026-q1/images/22-2.jpg"
+        ]
       },
       {
         "id": 23,
@@ -1285,11 +1285,6 @@
         "waterVolumeStatus": "涉及，暂无法量化",
         "waterVolume": null,
         "description": "线路外水表，追缴水费，调入地表按月抄收",
-        "photos": [
-          "/api/reports/2026-q1/images/23-0.jpg",
-          "/api/reports/2026-q1/images/23-1.jpg",
-          "/api/reports/2026-q1/images/23-2.jpg"
-        ],
         "includedInReport": true,
         "reportPeriod": "2026年第一季度",
         "isKeyCase": false,
@@ -1298,17 +1293,21 @@
         "reportChapter": "典型案例复盘",
         "reviewDate": "",
         "handlingStatus": "",
-        "installationAddress": "北/北安道与民主道交口伴云里5门"
+        "installationAddress": "北/北安道与民主道交口伴云里5门",
+        "photos": [
+          "/api/reports/2026-q1/images/23-0.jpg",
+          "/api/reports/2026-q1/images/23-1.jpg",
+          "/api/reports/2026-q1/images/23-2.jpg"
+        ]
       }
     ]
   ],
   "CASES_PER_PAGE": 6,
   "stats": {
     "totalIssues": 23,
-    "totalWaterVolume": 31050,
-    "quantifiedIssues": 14,
-    "unquantifiedIssues": 7,
-    "noWaterImpact": 2
+    "keyCaseCount": 8,
+    "typicalCaseCount": 15,
+    "totalWaterVolume": 31050
   },
   "problemTypeStats": [
     {

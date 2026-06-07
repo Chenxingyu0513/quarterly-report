@@ -14,7 +14,7 @@ export async function GET(
   }
 
   const pdfPath = path.join(
-    process.cwd(),
+    /* turbopackIgnore: true */ process.cwd(),
     "data",
     "published-reports",
     slug,

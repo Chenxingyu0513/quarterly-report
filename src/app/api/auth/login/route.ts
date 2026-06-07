@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateAuthCookieValue } from "@/lib/auth";
+import { validateJson, LoginBody } from "@/lib/validation";
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-    const { password } = body;
+    const parsed = await validateJson(request, LoginBody);
+    if (parsed.error) return parsed.error;
+    const { password } = parsed.data;
 
     const expectedPassword = process.env.WORKSTATION_PASSWORD;
 

@@ -484,6 +484,7 @@ CREATE TABLE knowledge_improvements (
 | 变量 | 说明 | 何时需要 |
 |------|------|---------|
 | `DATABASE_URL` | Postgres 连接字符串 | 第二阶段 |
+| `WORKSTATION_DATA_SOURCE` | 工作台案例数据源：`postgres` 或 `legacy`；未配置默认 `legacy` | 案例层切换时 |
 | `REDIS_URL` | Redis 缓存（可选） | 性能优化时 |
 
 ---

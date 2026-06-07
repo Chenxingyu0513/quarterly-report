@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
 
-const OUTPUT_PATH = path.join(process.cwd(), "src", "data", "quality-issues.ts");
+const OUTPUT_PATH = path.join(/* turbopackIgnore: true */ process.cwd(), "src", "data", "quality-issues.ts");
 
 export async function GET() {
   try {

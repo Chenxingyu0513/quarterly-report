@@ -10,8 +10,8 @@ interface PageProps {
 function loadSnapshot(slug: string): ReportData | null {
   if (!/^[a-zA-Z0-9-]+$/.test(slug)) return null;
 
-  const tmpDir = path.join(process.cwd(), "data", "published-reports", `.tmp-${slug}`);
-  const finalDir = path.join(process.cwd(), "data", "published-reports", slug);
+  const tmpDir = path.join(/* turbopackIgnore: true */ process.cwd(), "data", "published-reports", `.tmp-${slug}`);
+  const finalDir = path.join(/* turbopackIgnore: true */ process.cwd(), "data", "published-reports", slug);
   const baseDir = fs.existsSync(tmpDir) ? tmpDir : fs.existsSync(finalDir) ? finalDir : null;
 
   if (!baseDir) return null;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useReportData } from "@/data/report-context";
+import { formatReportPeriod } from "@/lib/report-period";
 
 export default function CoverSlide() {
   const { reportMeta } = useReportData();
@@ -12,7 +13,7 @@ export default function CoverSlide() {
       <div className="relative z-10 flex min-h-[72vh] flex-col justify-center">
         <div className="section-kicker reveal">质控复核</div>
         <h1 className="fluid-heading-xl text-text-primary">
-          {reportMeta.reportPeriod}
+          {formatReportPeriod(reportMeta.reportPeriod)}
         </h1>
         <p className="fluid-heading-md mt-8 text-text-primary">
           客服区抄收质量工作汇总
@@ -24,7 +25,7 @@ export default function CoverSlide() {
         <div className="mt-16 flex items-center gap-10 text-l2 text-text-muted reveal" style={{ animationDelay: "120ms" }}>
           <span className="flex items-center gap-2">
             <span className="font-bold tracking-wider text-text-secondary">汇报期间</span>
-            <span>{reportMeta.reportPeriod}</span>
+            <span>{formatReportPeriod(reportMeta.reportPeriod)}</span>
           </span>
           <span className="h-5 w-px bg-border-subtle" />
           <span className="flex items-center gap-2">

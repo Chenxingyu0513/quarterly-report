@@ -321,4 +321,4 @@ A: 重点案例按水量从高到低排序（displayOrder 优先）。典型案�
 A: 在公司内网环境中运行 `npm run sync:customers`，需在 `.env` 中配置 `ORACLE_USER`、`ORACLE_PASSWORD`、`ORACLE_DSN`。家里电脑无法连接 Oracle，需回公司内网执行。
 
 **Q: npm run sync:customers 报错"未安装 oracledb"**
-A: 运行 `npm install oracledb` 安装。注意 oracledb 需要 Oracle Instant Client，仅公司内网环境可用。
+A: 当前项目已将 `oracledb` 列为正式依赖，先运行 `npm install`。默认使用 node-oracledb Thin 模式，通常不需要单独安装 Oracle Instant Client；能否连接仍取决于公司 Oracle 版本、网络和认证配置。

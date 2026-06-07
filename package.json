@@ -7,6 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "pdf": "node scripts/generate-pdf.mjs",
     "sync": "node scripts/sync-feishu.mjs",
     "sync:customers": "node scripts/data/update-customer-master.mjs",
@@ -14,13 +16,16 @@
     "prepare-report": "node scripts/prepare-report.mjs",
     "check:feishu-schema": "node scripts/check-feishu-schema.mjs",
     "check:images": "node scripts/check-images.mjs",
+    "release:check": "node scripts/release-check.mjs",
     "screenshot": "node scripts/screenshot.mjs",
     "db:backup": "node scripts/db-backup.mjs",
     "db:restore": "node scripts/db-restore.mjs",
     "db:setup": "node scripts/db-setup.mjs",
     "migrate:legacy": "node scripts/migrate-legacy.mjs",
     "import:customers": "node scripts/import-customer-master.mjs",
-    "import:customers:dryrun": "node scripts/import-customer-master.mjs --dry-run"
+    "import:customers:dryrun": "node scripts/import-customer-master.mjs --dry-run",
+    "import:knowledge": "node scripts/import-knowledge-base.mjs",
+    "import:knowledge:dryrun": "node scripts/import-knowledge-base.mjs --dry-run"
   },
   "dependencies": {
     "@inquirer/prompts": "^7.5.0",
@@ -36,18 +41,26 @@
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "recharts": "^3.8.1",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "sharp": "^0.34.5",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
     "@types/archiver": "^8.0.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/sharp": "^0.31.1",
+    "@vitejs/plugin-react": "^6.0.2",
     "eslint": "^9",
     "eslint-config-next": "16.2.6",
+    "jsdom": "^29.1.1",
     "playwright": "^1.60.0",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.1.8"
   }
 }

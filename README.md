@@ -9,7 +9,17 @@
 - 发布为只读归档页面
 - 固化 PDF、图片快照和发布元数据
 
-当前项目已经不是单纯的命令行脚本集合，默认入口是浏览器工作台，而不是 `prepare-report` 一类交互式终端流程。
+当前项目已经不是单纯的命令行脚本集合，默认入口是个人抄表质控工作平台，而不是 `prepare-report` 一类交互式终端流程。
+
+- `/`：个人质控工作总览
+- `/case-management`：案例管理
+- `/report-workbench`：季度汇报生成
+- `/special-work`：本机专项照片目录索引
+- `/reports`：已发布汇报归档
+
+案例数量不固定。每次飞书同步会按“是否纳入本期汇报”等字段生成当前案例集，并全量镜像到 PostgreSQL；历史数量只属于对应发布快照。
+
+发布成功后可在工作台或归档页导出 `抄表质控汇报-期次-离线版.zip`。将 ZIP 完整解压到其他电脑后，使用 Chrome 或 Edge 双击 `index.html` 即可演示；`report.pdf` 是兼容性备用文件。
 
 ## 主要入口
 
@@ -21,12 +31,22 @@
 
 ## 快速开始
 
+日常使用直接双击：
+
+```text
+1-生成并打开汇报.bat
+```
+
+系统会在后台运行并自动打开 `http://127.0.0.1:3000`。使用结束后双击 `5-关闭工作台.bat`。
+
+首次安装或开发调试时使用：
+
 ```bash
 npm install
 npm run dev
 ```
 
-浏览器打开 [http://localhost:3000](http://localhost:3000)。
+浏览器打开 [http://127.0.0.1:3000](http://127.0.0.1:3000)。
 
 如果启用了登录保护，请使用 `.env` 中配置的 `WORKSTATION_PASSWORD` 登录工作台。
 
@@ -81,6 +101,8 @@ ORACLE_DSN=your_oracle_dsn
 | `npm run build` | 生产构建 |
 | `npm run start` | 启动生产服务 |
 | `npm run sync` | 从飞书全量同步案例数据 |
+| `npm run sync:customers` | 公司内网从 Oracle 安全更新客户主数据 |
+| `npm run check:customers` | 校验本地客户主数据结构和记录数 |
 | `npm run check:feishu-schema` | 校验飞书字段结构 |
 | `npm run check:images` | 回归检查图片加载 |
 | `npm run pdf` | 生成 PDF |
@@ -108,6 +130,7 @@ npm run pdf
 - [DEPLOY.md](DEPLOY.md)：给部署和运维看的说明
 - [DESIGN_SPEC.md](DESIGN_SPEC.md)：界面、演示稿、归档页的设计与验收规范
 - [docs/setup/feishu-sync.md](docs/setup/feishu-sync.md)：飞书字段、客户基础信息和同步前置配置
+- [docs/changes/2026-06-07-workstation-redesign.md](docs/changes/2026-06-07-workstation-redesign.md)：本次工作台改造报告
 
 ## 当前定位
 

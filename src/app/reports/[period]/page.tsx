@@ -4,15 +4,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import ReportPresentation from "@/components/ReportPresentation";
 import PrintButton from "@/components/PrintButton";
+import OfflineExportButton from "@/components/OfflineExportButton";
 import type { ReportData } from "@/data/report-context";
 import { isPublicArchive } from "@/lib/archive-config";
+import { formatReportPeriod } from "@/lib/report-period";
 
 interface PageProps {
   params: Promise<{ period: string }>;
 }
 
 function loadSnapshot(slug: string): { meta: Record<string, string>; report: ReportData; hasPdf: boolean } | null {
-  const baseDir = path.join(process.cwd(), "data", "published-reports", slug);
+  const baseDir = path.join(/* turbopackIgnore: true */ process.cwd(), "data", "published-reports", slug);
   const metaPath = path.join(baseDir, "meta.json");
   const reportPath = path.join(baseDir, "report.json");
   const aiPath = path.join(baseDir, "ai-insights.json");
@@ -61,7 +63,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return { title: "汇报未找到" };
   }
 
-  const periodStr = snapshot.meta.period || snapshot.report.reportMeta.reportPeriod || "";
+  const periodStr = formatReportPeriod(snapshot.meta.period || snapshot.report.reportMeta.reportPeriod);
   const dept = snapshot.meta.department || snapshot.report.reportMeta.reportDepartment || "客服区";
   const total = snapshot.report.stats.totalIssues;
   const title = `${periodStr} — 抄收质量汇报`;
@@ -116,7 +118,7 @@ export default async function PublishedReportPage({ params }: PageProps) {
         day: "numeric",
       })
     : "";
-  const periodStr = meta.period || snapshot.report.reportMeta.reportPeriod || "";
+  const periodStr = formatReportPeriod(meta.period || snapshot.report.reportMeta.reportPeriod);
   const department = meta.department || snapshot.report.reportMeta.reportDepartment || "客服区";
 
   return (
@@ -162,6 +164,7 @@ export default async function PublishedReportPage({ params }: PageProps) {
               </a>
             )}
             {!isPublicArchive && <PrintButton href={`/reports/${period}/print`} />}
+            {!isPublicArchive && <OfflineExportButton slug={period} />}
           </div>
         </div>
 

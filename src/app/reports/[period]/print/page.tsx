@@ -10,7 +10,7 @@ interface PageProps {
 }
 
 function loadSnapshot(slug: string): { meta: Record<string, string>; report: ReportData } | null {
-  const baseDir = path.join(process.cwd(), "data", "published-reports", slug);
+  const baseDir = path.join(/* turbopackIgnore: true */ process.cwd(), "data", "published-reports", slug);
   const metaPath = path.join(baseDir, "meta.json");
   const reportPath = path.join(baseDir, "report.json");
   const aiPath = path.join(baseDir, "ai-insights.json");
