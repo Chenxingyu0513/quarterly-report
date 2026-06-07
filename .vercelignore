@@ -1,9 +1,15 @@
-# 备份和临时目录
-data/published-reports/.bak-*/
-data/published-reports/.tmp-*/
+# Dependencies (not needed — installCommand skips npm install)
+node_modules/
 
-# 客户主数据
-data/customer-master.csv
+# Next.js build cache
+.next/
 
 # Git
 .git
+
+# Backup and temp dirs
+data/published-reports/.bak-*/
+data/published-reports/.tmp-*/
+
+# Customer master data (contains real customer info)
+data/customer-master.csv
