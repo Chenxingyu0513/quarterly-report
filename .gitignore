@@ -52,6 +52,14 @@ prisma/generated/
 
 # customer master data (contains real customer info)
 data/customer-master.csv
+data/customer-master-status.json
+data/backups/customer-master/
+data/runtime/
+data/local-settings.json
+data/workflow-state.json
+data/sync-progress.json
+data/audit-log.json
+data/offline-exports/
 
 # superpowers skill framework
 .superpowers
