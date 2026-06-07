@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getEnvStatus, getDataStatus, getReportMeta, getLastPublishInfo, getPublishedCount, hasBackup } from "@/lib/workstation";
+import { getPublishStatus } from "@/lib/publish-status";
 
 export async function GET() {
   try {
@@ -9,6 +10,8 @@ export async function GET() {
     const lastPublish = getLastPublishInfo();
     const publishedCount = getPublishedCount();
     const lastHasBackup = lastPublish.slug ? hasBackup(lastPublish.slug) : false;
+
+    const publishStatus = getPublishStatus();
 
     return NextResponse.json({
       env: envStatus,
@@ -21,6 +24,7 @@ export async function GET() {
           hasBackup: lastHasBackup,
         },
       },
+      lastPublishAttempt: publishStatus,
     });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Unknown error";

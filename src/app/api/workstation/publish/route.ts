@@ -4,6 +4,7 @@ import path from "path";
 import { publishReport } from "@/lib/workstation";
 import { getPrisma } from "@/lib/prisma";
 import { addAuditLog } from "@/lib/audit-log";
+import { savePublishStatus, cleanupStaleTemp, cleanupStaleSyncProgress } from "@/lib/publish-status";
 
 const PUBLISHED_DIR = path.join(/* turbopackIgnore: true */ process.cwd(), "data", "published-reports");
 
@@ -17,8 +18,21 @@ function getRequestBaseUrl(request: NextRequest) {
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
+    // Clean up stale temp/bak directories and sync progress before publishing
+    cleanupStaleTemp(24);
+    cleanupStaleSyncProgress(1);
+
     const result = await publishReport(getRequestBaseUrl(request));
     if (!result.success) {
+      savePublishStatus({
+        slug: result.slug || "unknown",
+        period: result.period || "unknown",
+        success: false,
+        failedStage: result.failedStage,
+        error: result.error,
+        timestamp: new Date().toISOString(),
+        previousVersionRestored: result.failedStage === "switch" || result.failedStage === "verification",
+      });
       return NextResponse.json(result, {
         status: 400,
         headers: { "Content-Type": "application/json; charset=utf-8" },
@@ -68,6 +82,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const response = Object.fromEntries(
       Object.entries(result).filter(([k]) => k !== "path"),
     );
+    savePublishStatus({
+      slug: result.slug!,
+      period: result.period!,
+      success: true,
+      timestamp: new Date().toISOString(),
+    });
     addAuditLog({
       action: "publish",
       operator: "system",
