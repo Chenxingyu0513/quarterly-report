@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  --font-geist-mono: "Courier New", "Source Code Pro", "Fira Code", monospace;
   --bg-primary: #0c0d10;
   --bg-secondary: #12141a;
   --bg-panel: #181b22;
