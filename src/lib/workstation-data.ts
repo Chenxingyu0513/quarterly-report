@@ -7,6 +7,11 @@ const REPORT_META_PATH = path.join(ROOT, "src", "data", "report-meta.ts");
 const CUSTOMER_MASTER_PATH = path.join(ROOT, "data", "customer-master.csv");
 const AI_INSIGHTS_PATH = path.join(ROOT, "src", "data", "ai-insights.ts");
 const AI_DRAFT_PATH = path.join(ROOT, "src", "data", "ai-insights-draft.ts");
+const RUNTIME_DIR = path.join(ROOT, "data", "runtime");
+const RUNTIME_QUALITY_PATH = path.join(RUNTIME_DIR, "quality-issues.json");
+const RUNTIME_META_PATH = path.join(RUNTIME_DIR, "report-meta.json");
+const RUNTIME_AI_PATH = path.join(RUNTIME_DIR, "ai-insights.json");
+const RUNTIME_AI_DRAFT_PATH = path.join(RUNTIME_DIR, "ai-insights-draft.json");
 
 // ── Data Status ──────────────────────────────────────────
 
@@ -23,15 +28,28 @@ export interface DataStatus {
 }
 
 export function getDataStatus(): DataStatus {
+  const hasRuntimeQuality = fs.existsSync(RUNTIME_QUALITY_PATH);
+  const hasRuntimeMeta = fs.existsSync(RUNTIME_META_PATH);
+  const hasRuntimeAi = fs.existsSync(RUNTIME_AI_PATH);
+  const hasRuntimeAiDraft = fs.existsSync(RUNTIME_AI_DRAFT_PATH);
+
   const status: DataStatus = {
-    hasQualityIssues: fs.existsSync(OUTPUT_PATH),
-    hasReportMeta: fs.existsSync(REPORT_META_PATH),
-    hasAiInsights: fs.existsSync(AI_INSIGHTS_PATH),
-    hasAiDraft: fs.existsSync(AI_DRAFT_PATH),
+    hasQualityIssues: hasRuntimeQuality || fs.existsSync(OUTPUT_PATH),
+    hasReportMeta: hasRuntimeMeta || fs.existsSync(REPORT_META_PATH),
+    hasAiInsights: hasRuntimeAi || fs.existsSync(AI_INSIGHTS_PATH),
+    hasAiDraft: hasRuntimeAiDraft || fs.existsSync(AI_DRAFT_PATH),
     hasCustomerMaster: fs.existsSync(CUSTOMER_MASTER_PATH),
   };
 
-  if (status.hasReportMeta) {
+  // Try runtime JSON first, fall back to TS file
+  if (hasRuntimeMeta) {
+    try {
+      const meta = JSON.parse(fs.readFileSync(RUNTIME_META_PATH, "utf-8"));
+      status.reportPeriod = meta.reportPeriod;
+      status.generatedAt = meta.generatedAt;
+    } catch { /* fall through */ }
+  }
+  if (!status.reportPeriod && fs.existsSync(REPORT_META_PATH)) {
     const content = fs.readFileSync(REPORT_META_PATH, "utf-8");
     const periodMatch = content.match(/reportPeriod:\s*"([^"]*)"/);
     const dateMatch = content.match(/generatedAt:\s*"([^"]*)"/);
@@ -40,10 +58,18 @@ export function getDataStatus(): DataStatus {
   }
 
   if (status.hasQualityIssues) {
-    status.qualityIssuesUpdatedAt = fs.statSync(OUTPUT_PATH).mtime.toISOString();
-    const content = fs.readFileSync(OUTPUT_PATH, "utf-8");
-    const matches = content.match(/id: \d+/g);
-    status.caseCount = matches ? matches.length : 0;
+    if (hasRuntimeQuality) {
+      status.qualityIssuesUpdatedAt = fs.statSync(RUNTIME_QUALITY_PATH).mtime.toISOString();
+      try {
+        const issues = JSON.parse(fs.readFileSync(RUNTIME_QUALITY_PATH, "utf-8"));
+        status.caseCount = Array.isArray(issues) ? issues.length : 0;
+      } catch { /* fall through */ }
+    } else {
+      status.qualityIssuesUpdatedAt = fs.statSync(OUTPUT_PATH).mtime.toISOString();
+      const content = fs.readFileSync(OUTPUT_PATH, "utf-8");
+      const matches = content.match(/id: \d+/g);
+      status.caseCount = matches ? matches.length : 0;
+    }
   }
 
   return status;
@@ -56,6 +82,18 @@ function isValidChinese(s: string): boolean {
 }
 
 export function getReportMeta(): { reportPeriod?: string; reportDepartment?: string; generatedAt?: string } {
+  // Try runtime JSON first
+  if (fs.existsSync(RUNTIME_META_PATH)) {
+    try {
+      const meta = JSON.parse(fs.readFileSync(RUNTIME_META_PATH, "utf-8"));
+      const result: { reportPeriod?: string; reportDepartment?: string; generatedAt?: string } = {};
+      if (meta.reportPeriod && isValidChinese(meta.reportPeriod)) result.reportPeriod = meta.reportPeriod;
+      if (meta.reportDepartment && isValidChinese(meta.reportDepartment)) result.reportDepartment = meta.reportDepartment;
+      if (meta.generatedAt) result.generatedAt = meta.generatedAt;
+      if (result.reportPeriod) return result;
+    } catch { /* fall through to TS file */ }
+  }
+
   if (!fs.existsSync(REPORT_META_PATH)) return {};
   const content = fs.readFileSync(REPORT_META_PATH, "utf-8");
   const meta: { reportPeriod?: string; reportDepartment?: string; generatedAt?: string } = {};
@@ -66,6 +104,29 @@ export function getReportMeta(): { reportPeriod?: string; reportDepartment?: str
   if (deptMatch && isValidChinese(deptMatch[1])) meta.reportDepartment = deptMatch[1];
   if (dateMatch) meta.generatedAt = dateMatch[1];
   return meta;
+}
+
+// ── Runtime Data Loaders ───────────────────────────────────
+
+export function loadQualityIssuesFromRuntime(): Record<string, unknown>[] | null {
+  try {
+    if (fs.existsSync(RUNTIME_QUALITY_PATH)) {
+      return JSON.parse(fs.readFileSync(RUNTIME_QUALITY_PATH, "utf-8"));
+    }
+  } catch { /* fall through */ }
+  if (fs.existsSync(OUTPUT_PATH)) {
+    return parseQualityIssues(fs.readFileSync(OUTPUT_PATH, "utf-8"));
+  }
+  return null;
+}
+
+export function loadAiInsightsFromRuntime(): { rootCauses: Array<{ title: string; desc: string }>; improvements: Array<{ title: string; desc: string }>; reportPeriod?: string } | null {
+  try {
+    if (fs.existsSync(RUNTIME_AI_PATH)) {
+      return JSON.parse(fs.readFileSync(RUNTIME_AI_PATH, "utf-8"));
+    }
+  } catch { /* fall through */ }
+  return null;
 }
 
 // ── Customer Master ──────────────────────────────────────
@@ -221,5 +282,15 @@ export function updateCaseSelection(
   }
 
   fs.writeFileSync(OUTPUT_PATH, content, "utf-8");
+
+  // Dual-write runtime JSON for production persistence
+  try {
+    const parsed = parseQualityIssues(content);
+    if (!fs.existsSync(RUNTIME_DIR)) fs.mkdirSync(RUNTIME_DIR, { recursive: true });
+    const tmpPath = `${RUNTIME_QUALITY_PATH}.tmp`;
+    fs.writeFileSync(tmpPath, JSON.stringify(parsed, null, 2), "utf-8");
+    fs.renameSync(tmpPath, RUNTIME_QUALITY_PATH);
+  } catch { /* non-critical — TS file already updated */ }
+
   return updated;
 }

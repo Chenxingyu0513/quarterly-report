@@ -1,6 +1,7 @@
 import "server-only";
 import fs from "fs";
 import path from "path";
+import { calculateReportStats } from "./report-stats";
 
 export interface AcceptanceCheck {
   name: string;
@@ -49,30 +50,65 @@ function countImages(publishedDir: string): AcceptanceCheck[] {
     });
   }
 
-  if (files.length === 0 || expectedImages === 0) {
-    results.push({ name: "images_present", passed: false, severity: "error", message: "发布快照没有有效图片" });
+  // Extract unique referenced filenames from all photo URLs
+  const uniqueRefs = new Set<string>();
+  if (expectedImages > 0 && fs.existsSync(reportJsonPath)) {
+    try {
+      const report = JSON.parse(fs.readFileSync(reportJsonPath, "utf-8"));
+      for (const issue of report.includedIssues || []) {
+        for (const photoUrl of (Array.isArray(issue.photos) ? issue.photos : [])) {
+          const match = /[^/]+$/.exec(String(photoUrl));
+          if (match) uniqueRefs.add(match[0]);
+        }
+      }
+    } catch { /* ignore */ }
+  }
+  const uniqueCount = uniqueRefs.size;
+  const dedupCount = Math.max(0, expectedImages - uniqueCount);
+
+  // Verify every referenced filename exists and is non-empty
+  const missingFiles: string[] = [];
+  for (const refFilename of uniqueRefs) {
+    const filePath = path.join(imagesDir, refFilename);
+    if (!fs.existsSync(filePath) || fs.statSync(filePath).size === 0) {
+      missingFiles.push(refFilename);
+    }
+  }
+
+  // Check for orphan files (in images/ but not referenced by any photo URL)
+  const orphans = files.filter((f) => !uniqueRefs.has(path.basename(f)));
+
+  if (uniqueCount === 0) {
+    results.push({ name: "images_present", passed: false, severity: "error", message: "无图片引用" });
   } else {
     results.push({
       name: "images_present",
       passed: true,
       severity: "warning",
-      message: `${files.length} 个图片文件`,
+      message: `引用 ${expectedImages} 个，唯一图片 ${uniqueCount} 个，去重 ${dedupCount} 个`,
     });
   }
 
-  if (files.length !== expectedImages) {
+  if (missingFiles.length > 0) {
     results.push({
       name: "image_reference_count",
       passed: false,
       severity: "error",
-      message: `图片文件 ${files.length} 个，与报告引用 ${expectedImages} 个不一致`,
+      message: `缺失 ${missingFiles.length} 个图片: ${missingFiles.join(", ")}`,
     });
-  } else if (expectedImages > 0) {
+  } else if (orphans.length > 0) {
+    results.push({
+      name: "image_reference_count",
+      passed: false,
+      severity: "error",
+      message: `${orphans.length} 个孤立图片文件未被引用`,
+    });
+  } else if (uniqueCount > 0) {
     results.push({
       name: "image_reference_count",
       passed: true,
       severity: "warning",
-      message: `图片文件与报告引用一致（${expectedImages} 个）`,
+      message: `引用 ${expectedImages} / 唯一 ${uniqueCount} / 去重 ${dedupCount}`,
     });
   }
 
@@ -145,6 +181,49 @@ function verifyContentIntegrity(publishedDir: string): AcceptanceCheck[] {
         });
       } else {
         results.push({ name: "count_consistency", passed: true, severity: "warning", message: "案例数一致" });
+      }
+
+      const calculatedStats = calculateReportStats(report.includedIssues || []);
+      const categoryKeys = [
+        "quantifiedIssues",
+        "unquantifiedIssues",
+        "noWaterImpact",
+      ] as const;
+      const missingCategory = categoryKeys.find(
+        (key) => typeof report.stats?.[key] !== "number" || !Number.isFinite(report.stats[key]),
+      );
+
+      if (missingCategory) {
+        results.push({
+          name: "water_status_stats",
+          passed: false,
+          severity: "error",
+          message: `report.json 缺少有效统计字段 ${missingCategory}`,
+        });
+      } else {
+        const mismatchedCategory = categoryKeys.find(
+          (key) => report.stats[key] !== calculatedStats[key],
+        );
+        const categoryTotal = categoryKeys.reduce(
+          (sum, key) => sum + report.stats[key],
+          0,
+        );
+
+        if (mismatchedCategory || categoryTotal !== calculatedStats.totalIssues) {
+          results.push({
+            name: "water_status_stats",
+            passed: false,
+            severity: "error",
+            message: "水量状态统计与案例明细不一致",
+          });
+        } else {
+          results.push({
+            name: "water_status_stats",
+            passed: true,
+            severity: "warning",
+            message: `水量状态统计一致（${calculatedStats.quantifiedIssues}/${calculatedStats.unquantifiedIssues}/${calculatedStats.noWaterImpact}）`,
+          });
+        }
       }
     }
   } catch {

@@ -29,3 +29,17 @@ export interface EntryDetail extends EntrySummary {
   changeReason: string | null;
   createdBy: string | null;
 }
+
+export interface VersionSummary {
+  id: string;
+  version: number;
+  name: string;
+  changeReason: string | null;
+  createdBy: string | null;
+  createdAt: string;
+}
+
+export interface VersionDetail extends VersionSummary {
+  content: string;
+  structuredData: unknown;
+}

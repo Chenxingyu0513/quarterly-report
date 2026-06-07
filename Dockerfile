@@ -36,8 +36,8 @@ COPY . .
 # Generate Prisma client
 RUN npx prisma generate
 
-# Install Playwright browsers
-RUN npx playwright install chrome --with-deps
+# Install Playwright Chromium (bundled, no external Chrome dependency)
+RUN npx playwright install chromium --with-deps
 
 # Build Next.js
 RUN npm run build
@@ -76,8 +76,17 @@ COPY --from=builder /app/public ./public
 # Copy Playwright browsers
 COPY --from=builder /root/.cache/ms-playwright /root/.cache/ms-playwright
 
+# Copy Prisma for runtime migrations
+COPY --from=builder /app/node_modules/.prisma /app/node_modules/.prisma
+COPY --from=builder /app/node_modules/prisma /app/node_modules/prisma
+COPY --from=builder /app/node_modules/@prisma /app/node_modules/@prisma
+COPY --from=builder /app/prisma /app/prisma
+COPY --from=builder /app/package.json /app/package.json
+COPY --from=builder /app/node_modules/dotenv /app/node_modules/dotenv
+COPY --from=builder /app/prisma.config.ts /app/prisma.config.ts
+
 # Create data directory for persistent volume
-RUN mkdir -p /app/data/published-reports
+RUN mkdir -p /app/data/published-reports /app/data/runtime /app/data/backups
 
 # Expose port
 EXPOSE 3000
@@ -87,5 +96,5 @@ ENV NODE_ENV=production
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 
-# Start the application
-CMD ["node", "server.js"]
+# Run migrations then start server
+CMD ["sh", "-c", "npx prisma migrate deploy && node server.js"]

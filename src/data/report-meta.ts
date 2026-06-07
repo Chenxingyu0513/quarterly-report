@@ -3,5 +3,5 @@
 export const reportMeta = {
   reportPeriod: "2026-q1",
   reportDepartment: "质控部门",
-  generatedAt: "2026-06-07T09:06:15.991Z",
+  generatedAt: "2026-06-07T10:44:48.693Z",
 };

@@ -4,6 +4,7 @@ import Link from "next/link";
 import PrintPresentation from "@/components/PrintPresentation";
 import AutoPrint from "@/components/AutoPrint";
 import type { ReportData } from "@/data/report-context";
+import { normalizeReportStats } from "@/lib/report-stats";
 
 interface PageProps {
   params: Promise<{ period: string }>;
@@ -24,19 +25,14 @@ function loadSnapshot(slug: string): { meta: Record<string, string>; report: Rep
       ? JSON.parse(fs.readFileSync(aiPath, "utf-8"))
       : undefined;
 
+    const includedIssues = reportJson.includedIssues || [];
     const reportData: ReportData = {
       reportMeta: reportJson.reportMeta || {
         reportPeriod: meta.period || "",
         reportDepartment: meta.department || "客服区",
       },
-      includedIssues: reportJson.includedIssues || [],
-      stats: reportJson.stats || {
-        totalIssues: 0,
-        totalWaterVolume: 0,
-        quantifiedIssues: 0,
-        unquantifiedIssues: 0,
-        noWaterImpact: 0,
-      },
+      includedIssues,
+      stats: normalizeReportStats(reportJson.stats, includedIssues),
       problemTypeStats: reportJson.problemTypeStats || [],
       typicalCases: reportJson.typicalCases || [],
       typicalCasePages: reportJson.typicalCasePages || [],

@@ -77,7 +77,7 @@ WORKDIR = /app
 ### Railway Volume 挂载
 
 ```
-Mount Path = /app/data/published-reports
+Mount Path = /app/data
 ```
 
 **结论：** 所有路径完全一致 ✅

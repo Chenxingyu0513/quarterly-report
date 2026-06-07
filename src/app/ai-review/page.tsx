@@ -227,7 +227,7 @@ export default function AiReviewPage() {
                 第五、六章内容确认
               </h1>
               <p className="mt-2 max-w-lg text-l4-sm leading-relaxed text-text-secondary">
-                从质控部门和客服区视角编辑共性问题与改进建议。防险表安装、验收及计量技术处理属于计量部门。
+                从质控部门和客服区视角编辑共性问题与改进建议。防险表安装、验收及设备技术处理应按既定职责转交相关专业部门。
               </p>
               {caseSummary && (
                 <div className="mt-3 flex flex-wrap items-center gap-3 text-l4-xs text-text-muted">

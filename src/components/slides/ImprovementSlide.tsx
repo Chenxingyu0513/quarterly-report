@@ -41,7 +41,7 @@ function generateActions(issues: QualityIssue[]) {
   if (longTerm.length > 0) {
     actions.push({
       title: "完善异常转办与反馈记录",
-      desc: "客服区对防险表、长期未见表等异常保留现场事实和照片，涉及安装、验收及设备技术判断的事项转办计量部门，并记录反馈结果和后续抄收状态。",
+      desc: "客服区对防险表、长期未见表等异常保留现场事实和照片，涉及安装、验收及设备技术判断的事项按职责转办，并记录反馈结果和后续抄收状态。",
     });
   }
 

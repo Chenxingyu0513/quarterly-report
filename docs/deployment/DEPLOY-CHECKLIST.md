@@ -83,12 +83,12 @@ git push -u origin master
 1. 在项目页面点击 **Settings** → **Volumes**
 2. 点击 **Mount Volume**
 3. 配置：
-   - **Mount Path**: `/app/data/published-reports`
+   - **Mount Path**: `/app/data`
    - **Size**: 1 GB
 4. 保存
 
 - [ ] 已创建 Volume
-- [ ] 挂载路径为 `/app/data/published-reports`
+- [ ] 挂载路径为 `/app/data`
 
 ### 2.4 获取公网域名
 
@@ -261,8 +261,8 @@ Railway 项目 → Deployments → 点击失败的 Deployment → 查看日志
 
 **排查步骤：**
 1. 进入容器：`railway shell`
-2. 检查目录：`ls -la /app/data/published-reports/`
-3. 检查挂载：`df -h /app/data/published-reports`
+2. 检查目录：`ls -la /app/data/`
+3. 检查挂载：`df -h /app/data`
 
 ### 问题 4：PDF 生成失败
 

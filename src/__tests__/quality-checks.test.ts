@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { checkForbiddenWording, checkCountConsistency, checkDuplicateContent, runAllQualityChecks } from "@/lib/quality-checks";
+import {
+  checkForbiddenWording,
+  checkCountConsistency,
+  checkDuplicateContent,
+  checkImprovementDepartmentNaming,
+  runAllQualityChecks,
+} from "@/lib/quality-checks";
 
 describe("checkForbiddenWording", () => {
   it("passes clean text", () => {
@@ -76,6 +82,22 @@ describe("checkDuplicateContent", () => {
     ];
     const results = checkDuplicateContent(items, "共性问题");
     expect(results.some((r) => !r.passed)).toBe(true);
+  });
+});
+
+describe("checkImprovementDepartmentNaming", () => {
+  it("rejects concrete department names in chapter 6", () => {
+    const results = checkImprovementDepartmentNaming([
+      { title: "跟踪验收进度", desc: "将清单推送至计量部门协调验收。" },
+    ]);
+    expect(results.some((result) => !result.passed)).toBe(true);
+  });
+
+  it("accepts neutral responsibility wording", () => {
+    const results = checkImprovementDepartmentNaming([
+      { title: "跟踪验收进度", desc: "将清单按职责转办，并持续记录反馈结果。" },
+    ]);
+    expect(results.every((result) => result.passed)).toBe(true);
   });
 });
 

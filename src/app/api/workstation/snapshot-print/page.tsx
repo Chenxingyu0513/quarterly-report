@@ -2,9 +2,22 @@ import fs from "fs";
 import path from "path";
 import PrintPresentation from "@/components/PrintPresentation";
 import type { ReportData } from "@/data/report-context";
+import { normalizeReportStats } from "@/lib/report-stats";
 
 interface PageProps {
   searchParams: Promise<{ slug?: string }>;
+}
+
+function markSnapshotImage(url: string): string {
+  if (!url.startsWith("/api/reports/")) return url;
+  return `${url}${url.includes("?") ? "&" : "?"}snapshot=1`;
+}
+
+function markSnapshotCases<T extends { photos?: string[] }>(cases: T[]): T[] {
+  return cases.map((item) => ({
+    ...item,
+    photos: item.photos?.map(markSnapshotImage),
+  }));
 }
 
 function loadSnapshot(slug: string): ReportData | null {
@@ -27,22 +40,25 @@ function loadSnapshot(slug: string): ReportData | null {
       ? JSON.parse(fs.readFileSync(aiPath, "utf-8"))
       : undefined;
 
-    return {
+    const includedIssues = reportJson.includedIssues || [];
+    const data: ReportData = {
       reportMeta: reportJson.reportMeta || { reportPeriod: "", reportDepartment: "客服区" },
-      includedIssues: reportJson.includedIssues || [],
-      stats: reportJson.stats || {
-        totalIssues: 0,
-        totalWaterVolume: 0,
-        quantifiedIssues: 0,
-        unquantifiedIssues: 0,
-        noWaterImpact: 0,
-      },
+      includedIssues,
+      stats: normalizeReportStats(reportJson.stats, includedIssues),
       problemTypeStats: reportJson.problemTypeStats || [],
       typicalCases: reportJson.typicalCases || [],
       typicalCasePages: reportJson.typicalCasePages || [],
       CASES_PER_PAGE: reportJson.CASES_PER_PAGE || 6,
       aiInsights,
     };
+
+    if (baseDir === tmpDir) {
+      data.includedIssues = markSnapshotCases(data.includedIssues);
+      data.typicalCases = markSnapshotCases(data.typicalCases);
+      data.typicalCasePages = data.typicalCasePages.map(markSnapshotCases);
+    }
+
+    return data;
   } catch {
     return null;
   }

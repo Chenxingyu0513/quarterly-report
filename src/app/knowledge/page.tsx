@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   BookOpenText,
   Plus,
@@ -12,6 +12,7 @@ import EntryDetailView from "../../components/EntryDetailView";
 import EntryEditor from "../../components/EntryEditor";
 import type { Category, EntrySummary, EntryDetail } from "../../components/knowledge-types";
 import { STATUS_UI } from "../../components/knowledge-helpers";
+import { knowledgeEntryApiPath } from "../../lib/knowledge-slug";
 
 // ── Main Page ─────────────────────────────────────────────────
 
@@ -53,16 +54,20 @@ export default function KnowledgePage() {
   }, [selectedCategory, searchQuery]);
 
   // Load entry detail when selected entry changes
-  useEffect(() => {
-    if (!selectedEntry) return;
-    fetch(`/api/knowledge/entries/${selectedEntry}`)
+  const loadEntryDetail = useCallback((slug: string) => {
+    fetch(knowledgeEntryApiPath(slug))
       .then((r) => r.json())
       .then((data) => {
         setEntryDetail(data.entry || null);
         setShowEditor(false);
       })
       .catch(() => showMsg("条目详情加载失败", "error"));
-  }, [selectedEntry]);
+  }, []);
+
+  useEffect(() => {
+    if (!selectedEntry) return;
+    loadEntryDetail(selectedEntry);
+  }, [selectedEntry, loadEntryDetail]);
 
   const handleSelectEntry = (slug: string) => {
     setSelectedEntry(slug);
@@ -77,7 +82,7 @@ export default function KnowledgePage() {
 
   const handleSave = async (data: Record<string, unknown>) => {
     const isNew = !entryDetail;
-    const url = isNew ? "/api/knowledge/entries" : `/api/knowledge/entries/${entryDetail!.slug}`;
+    const url = isNew ? "/api/knowledge/entries" : knowledgeEntryApiPath(entryDetail!.slug);
     const method = isNew ? "POST" : "PUT";
 
     try {
@@ -95,7 +100,7 @@ export default function KnowledgePage() {
       setEntries(listData.entries || []);
       // Reload detail if editing
       if (!isNew && listData.entries?.length > 0) {
-        const detailR = await fetch(`/api/knowledge/entries/${entryDetail!.slug}`);
+        const detailR = await fetch(knowledgeEntryApiPath(entryDetail!.slug));
         const detailData = await detailR.json();
         setEntryDetail(detailData.entry || null);
       }
@@ -108,7 +113,7 @@ export default function KnowledgePage() {
   const handleDelete = async () => {
     if (!entryDetail || !confirm(`确定删除「${entryDetail.name}」？`)) return;
     try {
-      const r = await fetch(`/api/knowledge/entries/${entryDetail.slug}`, { method: "DELETE" });
+      const r = await fetch(knowledgeEntryApiPath(entryDetail.slug), { method: "DELETE" });
       if (!r.ok) throw new Error("删除失败");
       setSelectedEntry(null);
       setEntryDetail(null);
@@ -119,12 +124,12 @@ export default function KnowledgePage() {
   const handleStatusChange = async (status: string) => {
     if (!entryDetail) return;
     try {
-      const r = await fetch(`/api/knowledge/entries/${entryDetail.slug}/status`, {
+      const r = await fetch(knowledgeEntryApiPath(entryDetail.slug, "/status"), {
         method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }),
       });
       if (!r.ok) throw new Error("状态更新失败");
       // Reload detail
-      const detailR = await fetch(`/api/knowledge/entries/${entryDetail.slug}`);
+      const detailR = await fetch(knowledgeEntryApiPath(entryDetail.slug));
       const detailData = await detailR.json();
       setEntryDetail(detailData.entry || null);
       showMsg(`状态已更新为「${STATUS_UI[status]?.label || status}」`);
@@ -260,11 +265,13 @@ export default function KnowledgePage() {
         <main className="flex-1 overflow-y-auto p-6">
           {entryDetail ? (
             <EntryDetailView
+              key={entryDetail.slug}
               entry={entryDetail}
               onEdit={() => setShowEditor(true)}
               onDelete={handleDelete}
               onStatusChange={handleStatusChange}
               onBack={() => setSelectedEntry(null)}
+              onEntryUpdated={() => loadEntryDetail(entryDetail.slug)}
             />
           ) : (
             <div className="flex flex-col items-center justify-center py-32 text-gray-600">

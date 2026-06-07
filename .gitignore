@@ -12,10 +12,13 @@
 
 # testing
 /coverage
+/test-results
+/playwright-report
 
 # next.js
 /.next/
 /out/
+/public-archive-dist/
 
 # production
 /build
@@ -41,8 +44,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# generated files
-*.pdf
+# generated files (exclude only non-published)
 preview-*.png
 slide-*.png
 review-screenshots/
@@ -63,9 +65,6 @@ data/offline-exports/
 
 # superpowers skill framework
 .superpowers
-
-# 归档快照：忽略图片目录（公开归档站第一版不提供图片）
-data/published-reports/*/images/
 
 # 归档快照：忽略备份目录
 data/published-reports/.bak-*/

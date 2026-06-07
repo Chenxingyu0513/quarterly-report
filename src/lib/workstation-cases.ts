@@ -372,6 +372,19 @@ export const reportMeta = {
 `;
   fs.writeFileSync(REPORT_META_PATH, metaTs, "utf8");
 
+  // Dual-write runtime JSON for production persistence
+  const runtimeDir = path.join(process.cwd(), "data", "runtime");
+  if (!fs.existsSync(runtimeDir)) fs.mkdirSync(runtimeDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(runtimeDir, "report-meta.json"),
+    JSON.stringify({
+      reportPeriod,
+      reportDepartment: "质控部门",
+      generatedAt: confirmedAt,
+    }, null, 2),
+    "utf-8",
+  );
+
   const current = await getWorkstationCases(reportPeriod);
   writeWorkflowState({
     ...readWorkflowState(),

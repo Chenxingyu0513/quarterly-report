@@ -1,5 +1,9 @@
 # 部署指南
 
+> **当前零成本发布目标：Vercel 只读静态归档。** 请优先阅读
+> `docs/deployment/VERCEL-DEPLOY.md`。本文件下方的环境变量、Docker 和完整
+> 工作台部署内容仅用于本地运行或未来自托管，不适用于当前 Vercel 发布。
+
 ## 环境变量
 
 ### 必须配置
@@ -38,13 +42,39 @@ cp .env.example .env
 # 2. 创建数据目录
 mkdir -p data/published-reports data/backups data/runtime
 
-# 3. 启动
+# 3. 构建
+docker compose build
+
+# 4. 启动
 docker compose up -d
 
-# 4. 验证
+# 5. 验证迁移
+docker compose logs app | grep -i "migration"
+# 应显示 "No pending migrations to apply" 或迁移成功消息
+
+# 6. 验证健康检查
 curl http://localhost:3000/api/health
 # → {"status":"healthy","checks":{"database":"ok","data_dir":"ok","disk_writable":"ok",...}}
+
+# 7. 验证 Chromium（PDF 生成需要）
+docker compose exec app npx playwright install chromium --with-deps
+# 应显示 Chromium 已安装或安装成功
+
+# 8. 验证数据持久化
+docker compose down && docker compose up -d
+curl http://localhost:3000/api/health
+# 重启后数据（已发布汇报、运行时状态）不应丢失
 ```
+
+### Docker 构建与启动验收清单
+
+构建镜像后逐项验证：
+
+1. **构建成功**: `docker compose build` 退出码 0
+2. **容器启动日志含迁移**: `docker compose logs app | grep -i "migration"`
+3. **健康检查 200 JSON**: `curl http://localhost:3000/api/health`
+4. **Chromium 生成 PDF**: 在工作台发布汇报后检查 PDF 正常生成
+5. **重启后数据不丢**: `docker compose down && docker compose up -d`
 
 ### 方式二：手动启动
 
@@ -57,7 +87,7 @@ cp .env.example .env
 # 编辑 .env 填入真实值
 
 # 3. 安装 Playwright 浏览器（PDF 生成需要）
-npx playwright install chrome
+npx playwright install chromium --with-deps
 
 # 4. 启动开发服务器
 npm run dev
@@ -141,7 +171,7 @@ server {
 ### PDF 生成失败
 
 - 确认 `PUBLISH_BASE_URL` 指向的服务正在运行
-- 确认 Playwright 浏览器已安装：`npx playwright install chrome`
+- 确认 Playwright 浏览器已安装：`npx playwright install chromium --with-deps`
 - 确认该地址可从服务器本机访问
 
 ### 发布后图片不显示

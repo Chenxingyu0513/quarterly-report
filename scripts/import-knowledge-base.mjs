@@ -274,6 +274,15 @@ function extractArray(str) {
   return m ? m[1].split(",").map((s) => s.trim().replace(/^"|"$/g, "")).filter(Boolean) : [];
 }
 
+function sanitizeSlugPart(value) {
+  return String(value)
+    .trim()
+    .replace(/[\\/]+/g, "-")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
 function buildEntries() {
   const content = readSourceFile();
   const entries = {};
@@ -444,7 +453,7 @@ function buildEntries() {
 
   // Problem types
   entries["problem-type"] = parseProblemTypes(content).map((item, i) => ({
-    slug: `problem-${item.name}`,
+    slug: `problem-${sanitizeSlugPart(item.name)}`,
     name: item.label,
     content: item.desc,
     structuredData: {

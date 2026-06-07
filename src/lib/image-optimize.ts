@@ -22,7 +22,6 @@ const DEFAULT_OPTIONS: OptimizeOptions = {
 };
 
 const JPEG_EXTENSIONS = new Set([".jpg", ".jpeg"]);
-const WEBP_EXTENSIONS = new Set([".webp"]);
 const PNG_EXTENSIONS = new Set([".png"]);
 
 /**
@@ -54,14 +53,14 @@ export async function optimizeImage(
     const needsResize = metadata.width > maxDim || metadata.height > maxDim;
 
     // 无损且尺寸已达标，直接返回
-    if (!needsResize && !JPEG_EXTENSIONS.has(ext) && !WEBP_EXTENSIONS.has(ext) && !PNG_EXTENSIONS.has(ext)) {
+    if (!needsResize && !JPEG_EXTENSIONS.has(ext) && ext !== ".webp" && !PNG_EXTENSIONS.has(ext)) {
       return inputBuffer;
     }
 
     if (needsResize) {
       image.resize({
-        width: metadata.width > metadata.height ? maxDim : undefined,
-        height: metadata.height >= metadata.width ? maxDim : undefined,
+        width: maxDim,
+        height: maxDim,
         fit: "inside",
         withoutEnlargement: true,
       });
@@ -79,8 +78,8 @@ export async function optimizeImage(
       return image.jpeg({ quality: opts.jpegQuality }).toBuffer();
     }
 
-    if (WEBP_EXTENSIONS.has(ext)) {
-      return image.webp({ quality: opts.webpQuality }).toBuffer();
+    if (ext === ".webp") {
+      return image.jpeg({ quality: opts.jpegQuality }).toBuffer();
     }
 
     // 其他格式：转 JPEG

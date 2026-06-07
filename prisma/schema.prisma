@@ -313,10 +313,33 @@ model KnowledgeEntry {
 
   category KnowledgeCategory @relation(fields: [categoryId], references: [id])
 
+  entryVersions KnowledgeEntryVersion[]
+
   @@index([categoryId])
   @@index([status])
   @@index([name])
   @@map("knowledge_entries")
+}
+
+// ─── 知识条目版本快照 ────────────────────────────────────────
+
+model KnowledgeEntryVersion {
+  id             String   @id @default(cuid())
+  entryId        String
+  entrySlug      String   // denormalized for efficient querying by slug
+  version        Int      // version number at snapshot time
+  name           String   // snapshot of entry name
+  content        String   // snapshot of entry content
+  structuredData Json?    // snapshot of structured data
+  changeReason   String?  // why this version was created
+  createdBy      String?
+  createdAt      DateTime @default(now())
+
+  entry KnowledgeEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+
+  @@index([entryId])
+  @@index([entrySlug])
+  @@map("knowledge_entry_versions")
 }
 
 // ─── 客户主数据 ───────────────────────────────────────────────

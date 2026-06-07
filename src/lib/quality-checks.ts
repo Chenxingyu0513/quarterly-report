@@ -140,6 +140,26 @@ export function checkDuplicateContent(
   return results;
 }
 
+export function checkImprovementDepartmentNaming(
+  improvements: { title: string; desc: string }[],
+): QualityCheckResult[] {
+  const match = improvements.find((item) => /计量部门/.test(`${item.title}。${item.desc}`));
+  if (match) {
+    return [{
+      check: "improvement_department_naming",
+      passed: false,
+      severity: "error",
+      message: "下一步改进措施不得直接使用具体部门名称，请使用“相关专业部门”或“按职责转办”",
+    }];
+  }
+  return [{
+    check: "improvement_department_naming",
+    passed: true,
+    severity: "warning",
+    message: "下一步改进措施未使用具体部门名称",
+  }];
+}
+
 function similarity(a: string, b: string): number {
   const setA = new Set(a);
   const setB = new Set(b);
@@ -168,6 +188,7 @@ export function runAllQualityChecks(
     ...checkCountConsistency(insights.rootCauses, insights.improvements, context.caseCount ?? 0),
     ...checkDuplicateContent(insights.rootCauses, "共性问题"),
     ...checkDuplicateContent(insights.improvements, "改进措施"),
+    ...checkImprovementDepartmentNaming(insights.improvements),
   ];
 
   const errors = allChecks.filter((c) => !c.passed && c.severity === "error");

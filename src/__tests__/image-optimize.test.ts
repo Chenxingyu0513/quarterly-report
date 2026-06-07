@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import path from "path";
+import sharp from "sharp";
 import { optimizeImage } from "@/lib/image-optimize";
 
 // A minimal 1x1 white JPEG (valid JPEG)
@@ -81,15 +82,46 @@ describe("optimizeImage", () => {
     expect(Buffer.isBuffer(result)).toBe(true);
   });
 
-  it("handles webp extension", async () => {
-    const minWebp = Buffer.from([
-      0x52, 0x49, 0x46, 0x46, 0x1e, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50,
-      0x56, 0x50, 0x38, 0x4c, 0x12, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00,
-      0x10, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x10, 0x00, 0x00,
-      0x00, 0x00, 0x00, 0x00, 0x10, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    ]);
-    const result = await optimizeImage(minWebp, "test.webp");
+  it("constrains both dimensions to maxDimension for portrait images with EXIF orientation", async () => {
+    // Create 1600x1200 landscape image with EXIF orientation 6 (rotate 90 CW → 1200x1600 portrait)
+    const rawRgba = Buffer.alloc(1600 * 1200 * 4, 0x80);
+    for (let i = 0; i < rawRgba.length; i += 4) rawRgba[i + 3] = 0xff;
+    const withExif = await sharp(rawRgba, {
+      raw: { width: 1600, height: 1200, channels: 4 },
+    })
+      .jpeg({ quality: 95 })
+      .withMetadata({ orientation: 6 })
+      .toBuffer();
+
+    const result = await optimizeImage(withExif, "portrait-exif.jpg");
     expect(Buffer.isBuffer(result)).toBe(true);
-    expect(result.length).toBeGreaterThan(0);
+    const meta = await sharp(result).metadata();
+    expect(meta.format).toBe("jpeg");
+    expect(meta.width!).toBeLessThanOrEqual(1200);
+    expect(meta.height!).toBeLessThanOrEqual(1200);
+  });
+
+  it("converts valid webp to jpeg at target size", async () => {
+    // Generate a valid 32x32 WebP using Sharp from raw pixels
+    const rawRgba = Buffer.alloc(32 * 32 * 4, 0x80); // mid-gray
+    for (let i = 0; i < rawRgba.length; i += 4) rawRgba[i + 3] = 0xff; // alpha=255
+    const validWebp = await sharp(rawRgba, {
+      raw: { width: 32, height: 32, channels: 4 },
+    })
+      .webp({ quality: 90 })
+      .toBuffer();
+    // Verify Sharp can decode it (RIFF header)
+    expect(validWebp[0]).toBe(0x52); // 'R'
+    expect(validWebp[1]).toBe(0x49); // 'I'
+
+    const result = await optimizeImage(validWebp, "test.webp");
+    expect(Buffer.isBuffer(result)).toBe(true);
+    // Converted to JPEG
+    expect(result[0]).toBe(0xff);
+    expect(result[1]).toBe(0xd8);
+    // Resized to ≤1200px max dimension (source was 32px, won't upscale)
+    const meta = await sharp(result).metadata();
+    expect(meta.format).toBe("jpeg");
+    expect(meta.width!).toBeLessThanOrEqual(1200);
   });
 });

@@ -16,7 +16,7 @@ function extToMime(ext: string): string {
 }
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ slug: string; filename: string }> },
 ) {
   const { slug, filename } = await params;
@@ -30,10 +30,12 @@ export async function GET(
   }
 
   const publishedDir = path.join(/* turbopackIgnore: true */ process.cwd(), "data", "published-reports");
-  // Check final dir first, then .tmp dir (for images during publish before atomicSwitch)
   const finalPath = path.join(publishedDir, slug, "images", filename);
   const tmpPath = path.join(publishedDir, `.tmp-${slug}`, "images", filename);
-  const filePath = fs.existsSync(finalPath) ? finalPath : fs.existsSync(tmpPath) ? tmpPath : null;
+  const useSnapshot = request.nextUrl.searchParams.get("snapshot") === "1";
+  const filePath = useSnapshot
+    ? fs.existsSync(tmpPath) ? tmpPath : fs.existsSync(finalPath) ? finalPath : null
+    : fs.existsSync(finalPath) ? finalPath : fs.existsSync(tmpPath) ? tmpPath : null;
 
   if (!filePath) {
     return new NextResponse("Not found", { status: 404 });
@@ -46,7 +48,9 @@ export async function GET(
   return new NextResponse(content, {
     headers: {
       "Content-Type": mime,
-      "Cache-Control": "public, max-age=31536000, immutable",
+      "Cache-Control": useSnapshot
+        ? "no-store, max-age=0"
+        : "public, max-age=31536000, immutable",
     },
   });
 }

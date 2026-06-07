@@ -5,6 +5,7 @@ const PUBLIC_PREFIXES = [
   "/login",
   "/api/auth",
   "/api/reports",
+  "/api/health",
 ];
 
 const STATIC_PREFIXES = [

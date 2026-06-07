@@ -5,10 +5,15 @@ import { loadEnv } from "@/lib/workstation";
 import { addAuditLog } from "@/lib/audit-log";
 import { validateJson, AiInsightsBody } from "@/lib/validation";
 
-const AI_INSIGHTS_PATH = path.join(/* turbopackIgnore: true */ process.cwd(), "src", "data", "ai-insights.ts");
-const AI_DRAFT_PATH = path.join(/* turbopackIgnore: true */ process.cwd(), "src", "data", "ai-insights-draft.ts");
-const REPORT_META_PATH = path.join(/* turbopackIgnore: true */ process.cwd(), "src", "data", "report-meta.ts");
-const QUALITY_ISSUES_PATH = path.join(/* turbopackIgnore: true */ process.cwd(), "src", "data", "quality-issues.ts");
+const ROOT = /* turbopackIgnore: true */ process.cwd();
+const AI_INSIGHTS_PATH = path.join(ROOT, "src", "data", "ai-insights.ts");
+const AI_DRAFT_PATH = path.join(ROOT, "src", "data", "ai-insights-draft.ts");
+const REPORT_META_PATH = path.join(ROOT, "src", "data", "report-meta.ts");
+const QUALITY_ISSUES_PATH = path.join(ROOT, "src", "data", "quality-issues.ts");
+const RUNTIME_QUALITY_PATH = path.join(ROOT, "data", "runtime", "quality-issues.json");
+const RUNTIME_META_PATH = path.join(ROOT, "data", "runtime", "report-meta.json");
+const RUNTIME_AI_PATH = path.join(ROOT, "data", "runtime", "ai-insights.json");
+const RUNTIME_AI_DRAFT_PATH = path.join(ROOT, "data", "runtime", "ai-insights-draft.json");
 
 function parseInsightsFile(content: string): { rootCauses: Array<{ title: string; desc: string }>; improvements: Array<{ title: string; desc: string }> } {
   const rootCauses: Array<{ title: string; desc: string }> = [];
@@ -46,6 +51,15 @@ function parseDraftMeta(content: string): { reportPeriod?: string; generatedAt?:
 
 function parseReportMeta(): { reportPeriod?: string; generatedAt?: string } {
   try {
+    if (fs.existsSync(RUNTIME_META_PATH)) {
+      const meta = JSON.parse(fs.readFileSync(RUNTIME_META_PATH, "utf-8"));
+      return {
+        reportPeriod: meta.reportPeriod,
+        generatedAt: meta.generatedAt,
+      };
+    }
+  } catch { /* fall through */ }
+  try {
     const content = fs.readFileSync(REPORT_META_PATH, "utf-8");
     const meta: { reportPeriod?: string; generatedAt?: string } = {};
     const periodMatch = content.match(/reportPeriod:\s*"([^"]*)"/);
@@ -59,6 +73,18 @@ function parseReportMeta(): { reportPeriod?: string; generatedAt?: string } {
 }
 
 function getCaseSummary(): { total: number; included: number; keyCases: number; typicalCases: number } {
+  try {
+    if (fs.existsSync(RUNTIME_QUALITY_PATH)) {
+      const cases: Array<{ includedInReport?: boolean; isKeyCase?: boolean; isTypicalCase?: boolean }> =
+        JSON.parse(fs.readFileSync(RUNTIME_QUALITY_PATH, "utf-8"));
+      return {
+        total: cases.length,
+        included: cases.filter((c) => c.includedInReport === true).length,
+        keyCases: cases.filter((c) => c.isKeyCase === true).length,
+        typicalCases: cases.filter((c) => c.isTypicalCase === true).length,
+      };
+    }
+  } catch { /* fall through */ }
   try {
     const content = fs.readFileSync(QUALITY_ISSUES_PATH, "utf-8");
     const all = (content.match(/\{\s*id:\s*\d+/g) || []).length;
@@ -88,28 +114,39 @@ export async function GET() {
     let draftMeta: { reportPeriod?: string; generatedAt?: string } | null = null;
     let officialMeta: { confirmedAt?: string; reportPeriod?: string } | null = null;
 
-    // Read official content
+    // Read official content — prefer runtime JSON
     try {
-      const content = fs.readFileSync(AI_INSIGHTS_PATH, "utf-8");
-      official = parseInsightsFile(content);
-      // Parse confirmedAt from file: format is `confirmedAt: "2026-06-07T..."` (quoted)
-      const confirmedMatch = content.match(/confirmedAt:\s*"([^"]*)"/);
-      const periodMatch = content.match(/reportPeriod:\s*([^\r\n]+)/);
-      if (confirmedMatch) {
-        officialMeta = {
-          confirmedAt: confirmedMatch[1],
-          reportPeriod: periodMatch?.[1]?.trim(),
-        };
+      if (fs.existsSync(RUNTIME_AI_PATH)) {
+        const ai = JSON.parse(fs.readFileSync(RUNTIME_AI_PATH, "utf-8"));
+        official = { rootCauses: ai.rootCauses || [], improvements: ai.improvements || [] };
+        officialMeta = { confirmedAt: ai.confirmedAt, reportPeriod: ai.reportPeriod };
+      } else {
+        const content = fs.readFileSync(AI_INSIGHTS_PATH, "utf-8");
+        official = parseInsightsFile(content);
+        const confirmedMatch = content.match(/confirmedAt:\s*"([^"]*)"/);
+        const periodMatch = content.match(/reportPeriod:\s*([^\r\n]+)/);
+        if (confirmedMatch) {
+          officialMeta = {
+            confirmedAt: confirmedMatch[1],
+            reportPeriod: periodMatch?.[1]?.trim(),
+          };
+        }
       }
     } catch {
       // File doesn't exist or is empty
     }
 
-    // Read draft content
+    // Read draft content — prefer runtime JSON
     try {
-      const content = fs.readFileSync(AI_DRAFT_PATH, "utf-8");
-      draft = parseInsightsFile(content);
-      draftMeta = parseDraftMeta(content);
+      if (fs.existsSync(RUNTIME_AI_DRAFT_PATH)) {
+        const draftJson = JSON.parse(fs.readFileSync(RUNTIME_AI_DRAFT_PATH, "utf-8"));
+        draft = { rootCauses: draftJson.rootCauses || [], improvements: draftJson.improvements || [] };
+        draftMeta = { reportPeriod: draftJson.reportPeriod, generatedAt: draftJson.generatedAt };
+      } else {
+        const content = fs.readFileSync(AI_DRAFT_PATH, "utf-8");
+        draft = parseInsightsFile(content);
+        draftMeta = parseDraftMeta(content);
+      }
     } catch {
       // No draft file
     }
@@ -185,6 +222,15 @@ export async function POST(request: NextRequest) {
 
     const tsContent = generateInsightsTs(insights, meta);
     fs.writeFileSync(AI_INSIGHTS_PATH, tsContent, "utf-8");
+
+    // Dual-write runtime JSON for production persistence
+    const runtimeDir = path.join(process.cwd(), "data", "runtime");
+    if (!fs.existsSync(runtimeDir)) fs.mkdirSync(runtimeDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(runtimeDir, "ai-insights.json"),
+      JSON.stringify({ rootCauses, improvements, reportPeriod, confirmedAt }, null, 2),
+      "utf-8",
+    );
 
     addAuditLog({
       action: "confirm_ai",

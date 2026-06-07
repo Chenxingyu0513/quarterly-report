@@ -2,6 +2,8 @@
 
 > 使用 Railway + Docker + Persistent Volume 部署季度汇报系统
 
+> **状态：历史备选方案，不是当前上线目标。** 本项目要求每月费用为 0；Railway 当前账户试用已结束，免费规格也不足以稳定运行 Chromium PDF 流程。当前执行计划见 `docs/plans/CC-PREPRODUCTION-AND-GO-LIVE-PLAN-2026-06-07.md`，未经用户明确同意不得升级 Railway 套餐或绑定付费部署。
+
 ---
 
 ## 一、为什么选择 Railway
@@ -89,7 +91,7 @@ bash scripts/generate-secrets.sh
 1. 在项目页面点击 **Settings** → **Volumes**
 2. 点击 **Mount Volume**
 3. 配置：
-   - **Mount Path**: `/app/data/published-reports`
+   - **Mount Path**: `/app/data`
    - **Size**: 1 GB（根据需要调整）
 4. 保存后 Railway 会自动重新部署
 
@@ -164,7 +166,7 @@ railway logs
 
 **问题：** 重启后数据丢失
 
-**解决：** 检查 Volume 挂载路径是否为 `/app/data/published-reports`。在容器内验证：
+**解决：** 检查 Volume 挂载路径是否为 `/app/data`。在容器内验证：
 
 ```bash
 # 进入容器
@@ -252,7 +254,7 @@ railway up
 railway shell
 
 # 打包数据
-tar -czf /tmp/backup.tar.gz /app/data/published-reports/
+tar -czf /tmp/backup.tar.gz /app/data/
 
 # 复制到本地（需要 Railway CLI）
 railway connect
@@ -361,7 +363,7 @@ Railway Postgres 按使用量计费：
 │  │                                                         ││
 │  │  ┌─────────────────────────────────────────────────┐   ││
 │  │  │  Persistent Volume                               │   ││
-│  │  │  /app/data/published-reports/                    │   ││
+│  │  │  /app/data/                                      │   ││
 │  │  │  - 2026-q1/                                      │   ││
 │  │  │    ├── report.json                               │   ││
 │  │  │    ├── ai-insights.json                          │   ││

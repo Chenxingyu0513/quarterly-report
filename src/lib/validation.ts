@@ -16,7 +16,7 @@ export async function validateJson<T>(
     return {
       data: null,
       error: NextResponse.json(
-        { error: "请求体不是有效 JSON" },
+        { success: false, error: "请求体不是有效 JSON" },
         { status: 400, headers: { "Content-Type": "application/json; charset=utf-8" } },
       ),
     };
@@ -31,7 +31,7 @@ export async function validateJson<T>(
     return {
       data: null,
       error: NextResponse.json(
-        { error: message },
+        { success: false, error: message },
         { status: 400, headers: { "Content-Type": "application/json; charset=utf-8" } },
       ),
     };
@@ -74,7 +74,9 @@ export const WorkstationCasesBody = z.object({
 
 export const KnowledgeEntryBody = z.object({
   categorySlug: z.string().min(1),
-  slug: z.string().min(1),
+  slug: z.string().min(1).refine((value) => !/[\\/]/.test(value), {
+    message: "slug 不能包含路径分隔符",
+  }),
   name: z.string().min(1),
   content: z.string().min(1),
   aliases: z.array(z.string()).optional(),

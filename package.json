@@ -4,11 +4,16 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "postinstall": "prisma generate",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "npx playwright test",
+    "test:e2e:ui": "npx playwright test --ui",
+    "test:e2e:archive": "npx playwright test --config playwright.archive.config.ts",
+    "archive:build": "node scripts/prepare-public-archive.mjs",
     "pdf": "node scripts/generate-pdf.mjs",
     "sync": "node scripts/sync-feishu.mjs",
     "sync:customers": "node scripts/data/update-customer-master.mjs",
@@ -46,6 +51,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.60.0",
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",

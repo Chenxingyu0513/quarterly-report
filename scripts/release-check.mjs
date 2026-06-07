@@ -12,8 +12,11 @@
  *   [必选] lint        — ESLint 零错误零警告
  *   [必选] test        — 全部自动化测试通过
  *   [必选] build       — 生产构建成功
+ *   [必选] e2e         — Playwright E2E 测试全部通过
+ *   [必选] archive-e2e — Vercel 静态归档浏览器测试
  *   [必选] customers   — 客户主数据唯一注册号无重复
  *   [必选] archive     — 最近一次发布归档的完整性（图片、PDF、元数据）
+ *   [必选] public-site — 生成 Vercel 只读静态归档
  */
 
 import { execSync } from "child_process";
@@ -86,6 +89,16 @@ function buildSummary(stdout) {
   return "构建成功";
 }
 
+function e2eSummary(stdout) {
+  const match = stdout.match(/(\d+)\s+passed/);
+  const total = stdout.match(/Running\s+(\d+)\s+tests/);
+  if (match && total) {
+    return `${match[1]}/${total[1]} 通过`;
+  }
+  if (match) return `${match[1]} 通过`;
+  return "全部通过";
+}
+
 function customersSummary(stdout) {
   const records = stdout.match(/(\d+)\s*条记录/);
   const unique = stdout.match(/唯一注册号[：:]?\s*(\d+)/);
@@ -94,6 +107,12 @@ function customersSummary(stdout) {
     return `${records[1]} 条，${unique[1]} 唯一，${dup ? dup[1] : 0} 重复`;
   }
   return "校验通过";
+}
+
+function publicArchiveSummary(stdout) {
+  const match = stdout.match(/(\d+) 期，(\d+) 个文件，([\d.]+ MB)/);
+  if (match) return `${match[1]} 期，${match[2]} 文件，${match[3]}`;
+  return "静态归档生成成功";
 }
 
 // ── Archive Check ──────────────────────────────────────────────────────────
@@ -159,20 +178,53 @@ function checkArchive() {
     return stat.isFile() && stat.size === 0;
   });
 
-  if (imageFiles.length !== expectedImages) {
-    return {
-      passed: false,
-      output: `图片 ${imageFiles.length} 文件 ≠ 引用 ${expectedImages}`,
-    };
+  // Extract unique referenced filenames from all photo URLs
+  const uniqueRefs = new Set();
+  for (const issue of report.includedIssues || []) {
+    for (const photoUrl of (Array.isArray(issue.photos) ? issue.photos : [])) {
+      const match = /[^/]+$/.exec(String(photoUrl));
+      if (match) uniqueRefs.add(match[0]);
+    }
+  }
+  const uniqueCount = uniqueRefs.size;
+  const dedup = expectedImages - uniqueCount;
+
+  const stats = report.stats || {};
+  const categoryKeys = ["quantifiedIssues", "unquantifiedIssues", "noWaterImpact"];
+  const missingCategory = categoryKeys.find(
+    (key) => typeof stats[key] !== "number" || !Number.isFinite(stats[key]),
+  );
+  if (missingCategory) {
+    return { passed: false, output: `report.json 缺少有效统计字段 ${missingCategory}` };
+  }
+  const categoryTotal = categoryKeys.reduce((sum, key) => sum + stats[key], 0);
+  if (categoryTotal !== (report.includedIssues || []).length) {
+    return { passed: false, output: `水量状态统计合计 ${categoryTotal} 与案例数不一致` };
   }
 
+  // Verify every unique reference exists and is non-empty
+  const missing = [];
+  for (const refFilename of uniqueRefs) {
+    const fp = path.join(imagesDir, refFilename);
+    if (!fs.existsSync(fp) || fs.statSync(fp).size === 0) missing.push(refFilename);
+  }
+
+  // Check for orphan files (in images/ but not referenced)
+  const orphanFiles = imageFiles.filter((f) => !uniqueRefs.has(path.basename(f)));
+
+  if (missing.length > 0) {
+    return { passed: false, output: `缺失 ${missing.length} 个图片` };
+  }
+  if (orphanFiles.length > 0) {
+    return { passed: false, output: `${orphanFiles.length} 个孤立图片文件` };
+  }
   if (emptyImages.length > 0) {
     return { passed: false, output: `${emptyImages.length} 个空图片文件` };
   }
 
   return {
     passed: true,
-    output: `图片 ${imageFiles.length}/${expectedImages}，PDF${pdfSizeWarning}`,
+    output: `图片 ${uniqueCount}/${expectedImages}（去重 ${dedup}），PDF${pdfSizeWarning}`,
   };
 }
 
@@ -187,8 +239,11 @@ async function main() {
     { name: "lint", handler: () => run("ESLint", "npx eslint . --max-warnings 0", lintSummary) },
     { name: "test", handler: () => run("单元测试", "npx vitest run", testSummary) },
     { name: "build", handler: () => run("生产构建", "npx next build", buildSummary) },
+    { name: "e2e", handler: () => run("E2E 测试", "npx playwright test", e2eSummary) },
+    { name: "archive-e2e", handler: () => run("归档 E2E", "npx playwright test --config playwright.archive.config.ts", e2eSummary) },
     { name: "customers", handler: () => run("客户主数据", "node scripts/data/update-customer-master.mjs --check", customersSummary) },
     { name: "archive", handler: checkArchive },
+    { name: "public-site", handler: () => run("Vercel 归档", "node scripts/prepare-public-archive.mjs", publicArchiveSummary) },
   ];
 
   const results = [];
@@ -203,7 +258,7 @@ async function main() {
   let allPassed = true;
   for (const { name, passed, output, skipped } of results) {
     const icon = skipped ? yellow("〜") : passed ? green("✓") : red("✗");
-    const label = { lint: "Lint", test: "测试", build: "构建", customers: "客户数据", archive: "归档" }[name] || name;
+    const label = { lint: "Lint", test: "测试", build: "构建", e2e: "E2E", "archive-e2e": "归档 E2E", customers: "客户数据", archive: "归档", "public-site": "公开站" }[name] || name;
     console.log(`  ${icon} ${label.padEnd(10)} ${output}`);
     if (!passed && !skipped) allPassed = false;
   }
@@ -213,7 +268,7 @@ async function main() {
   if (failures.length > 0) {
     console.log(bold("\n─── 失败详情 ──────────────────────────\n"));
     for (const f of failures) {
-      const label = { lint: "Lint", test: "测试", build: "构建", customers: "客户数据", archive: "归档" }[f.name] || f.name;
+      const label = { lint: "Lint", test: "测试", build: "构建", e2e: "E2E", "archive-e2e": "归档 E2E", customers: "客户数据", archive: "归档", "public-site": "公开站" }[f.name] || f.name;
       console.log(red(`[${label}]`));
       const lines = f.output.trim().split("\n");
       const preview = lines.slice(0, 10);

@@ -1,7 +1,13 @@
 # Vercel 公开归档站模式设计
 
 > 日期：2026-06-02
-> 状态：设计通过，待实现
+> 状态：历史设计基线，已于 2026-06-07 完成并优化
+>
+> 当前实现不再使用 Git LFS，也不由 Next.js Serverless 提供归档页面。
+> 现有 2026 年第一季度资产已优化到约 25.64 MB，由
+> `scripts/prepare-public-archive.mjs` 生成纯静态站点。执行与部署说明见
+> `docs/plans/CC-PREPRODUCTION-AND-GO-LIVE-PLAN-2026-06-07.md` 和
+> `docs/deployment/VERCEL-DEPLOY.md`。下文保留为早期决策记录。
 
 ---
 

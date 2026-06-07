@@ -46,7 +46,7 @@ RUN mkdir -p /app/data/published-reports
 ### Railway Persistent Volume 配置
 
 ```
-Mount Path: /app/data/published-reports
+Mount Path: /app/data
 ```
 
 **匹配验证：**
@@ -57,7 +57,7 @@ Mount Path: /app/data/published-reports
 | 代码中的 ROOT | `process.cwd()` = `/app` | ✅ |
 | 代码中的 PUBLISHED_DIR | `/app/data/published-reports` | ✅ |
 | Docker 创建的目录 | `/app/data/published-reports` | ✅ |
-| Railway Volume 挂载 | `/app/data/published-reports` | ✅ |
+| Railway Volume 挂载 | `/app/data` | ✅ |
 
 **结论：** 所有路径完全一致，发布快照将正确写入 Persistent Volume。
 
@@ -96,8 +96,8 @@ const pdfPath = path.join(PUBLISHED_DIR, slug, "report.pdf");
 
 - [x] 代码中所有路径使用 `process.cwd()` 作为根目录
 - [x] Dockerfile 设置 `WORKDIR /app`
-- [x] Dockerfile 创建 `/app/data/published-reports` 目录
-- [x] Railway Volume 挂载路径为 `/app/data/published-reports`
+- [x] Dockerfile 创建 `/app/data/published-reports` 目录（同时创建 runtime、backups）
+- [x] Railway Volume 挂载路径为 `/app/data`
 
 ### 部署后验证
 
@@ -119,7 +119,7 @@ const pdfPath = path.join(PUBLISHED_DIR, slug, "report.pdf");
 railway shell
 
 # 检查 Volume 挂载
-df -h /app/data/published-reports
+df -h /app/data
 
 # 检查文件
 ls -la /app/data/published-reports/

@@ -21,9 +21,7 @@ services:
       - FEISHU_TABLE_ID=${FEISHU_TABLE_ID:-}
       - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}
     volumes:
-      - published_data:/app/data/published-reports
-      - backup_data:/app/data/backups
-      - audit_data:/app/data
+      - published_data:/app/data
     depends_on:
       db:
         condition: service_healthy
@@ -52,6 +50,4 @@ services:
 
 volumes:
   published_data:
-  backup_data:
   pg_data:
-  audit_data:

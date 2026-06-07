@@ -556,6 +556,18 @@ async function main() {
   fs.writeFileSync(OUTPUT_PATH, tsContent, "utf-8");
   console.log(`已生成: ${OUTPUT_PATH}`);
 
+  // ─── Runtime JSON 双写 ─────────────────────────────────────
+  const RUNTIME_DIR = path.join(ROOT, "data", "runtime");
+  if (!fs.existsSync(RUNTIME_DIR)) fs.mkdirSync(RUNTIME_DIR, { recursive: true });
+  fs.writeFileSync(path.join(RUNTIME_DIR, "quality-issues.json"), JSON.stringify(issues, null, 2), "utf-8");
+  fs.writeFileSync(path.join(RUNTIME_DIR, "report-meta.json"), JSON.stringify({
+    reportPeriod: issues[0]?.reportPeriod || "",
+    reportDepartment: "质控部门",
+    generatedAt: new Date().toISOString(),
+    caseCount: issues.length,
+  }, null, 2), "utf-8");
+  console.log(`已生成运行时数据: ${RUNTIME_DIR}/quality-issues.json, report-meta.json`);
+
   // ─── Postgres 双写 ──────────────────────────────────────────
   // 解析期次信息：从飞书数据中提取年份和季度
   const reportPeriodStr = issues[0]?.reportPeriod || "2026年第一季度";

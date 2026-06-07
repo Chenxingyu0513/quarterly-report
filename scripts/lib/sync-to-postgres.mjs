@@ -141,11 +141,16 @@ export async function syncToPostgres({ records, issues, period, periodTitle, yea
         stats.photosDeleted += deletedPhotos.count;
 
         if (issue.photos && issue.photos.length > 0) {
-          const photoCreates = issue.photos.map((url, idx) => ({
-            caseId: caseRecord.id,
-            url,
-            sortOrder: idx,
-          }));
+          const photoCreates = issue.photos.map((url, idx) => {
+            // Extract feishuMediaId from proxy URL: /api/feishu-media/{mediaId}?...
+            const mediaMatch = url.match(/\/api\/feishu-media\/([^?]+)/);
+            return {
+              caseId: caseRecord.id,
+              url,
+              sortOrder: idx,
+              feishuMediaId: mediaMatch ? mediaMatch[1] : null,
+            };
+          });
           await prisma.casePhoto.createMany({ data: photoCreates });
           stats.photosCreated += photoCreates.length;
         }

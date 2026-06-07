@@ -281,6 +281,9 @@ export default function SettingsPage() {
           </div>
         )}
 
+        {/* ── AI Cost Summary ── */}
+        <AiCostSummary />
+
         {/* ── Audit Log ── */}
         <details className="mb-6 rounded-xl border border-white/[0.06] bg-white/[0.02] overflow-hidden">
           <summary
@@ -330,5 +333,183 @@ export default function SettingsPage() {
         </details>
       </div>
     </main>
+  );
+}
+
+// ── AI Cost Summary Component ────────────────────────────
+
+interface AiCostData {
+  pricing?: {
+    model: string;
+    promptPricePerM: number;
+    completionPricePerM: number;
+    source: string;
+    effectiveDate: string;
+    isEstimate: boolean;
+  };
+  summary: {
+    totalGenerations: number;
+    totalPromptTokens: number;
+    totalCompletionTokens: number;
+    totalTokens: number;
+    avgDurationMs: number;
+    estimatedCostYuan: number;
+    estimatedCost: string;
+  };
+  byPeriod: Array<{
+    period: string;
+    promptTokens: number;
+    completionTokens: number;
+    totalTokens: number;
+    durationMs: number;
+    count: number;
+  }>;
+  recentRecords: Array<{
+    id: string;
+    period: string;
+    model: string;
+    promptTokens: number | null;
+    completionTokens: number | null;
+    totalTokens: number | null;
+    durationMs: number | null;
+    retryCount: number | null;
+    qualityStatus: string | null;
+    status: string;
+    createdAt: string;
+  }>;
+}
+
+function AiCostSummary() {
+  const [data, setData] = useState<AiCostData | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  const fetchCosts = () => {
+    setLoading(true);
+    setOpen(true);
+    fetch("/api/workstation/ai-costs")
+      .then((r) => r.json())
+      .then((d) => setData(d))
+      .catch(() => setData(null))
+      .finally(() => setLoading(false));
+  };
+
+  return (
+    <details className="mb-6 rounded-xl border border-white/[0.06] bg-white/[0.02] overflow-hidden" open={open}>
+      <summary
+        className="flex cursor-pointer items-center gap-3 px-5 py-3.5 text-sm font-semibold text-gray-300 hover:bg-white/[0.02] select-none"
+        onClick={(e) => {
+          e.preventDefault();
+          if (!open) fetchCosts();
+          else setOpen(false);
+        }}
+      >
+        <span className="text-emerald-400">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        </span>
+        AI 使用成本
+        {data && (
+          <span className="text-xs text-gray-500 ml-auto">{data.summary.estimatedCost}</span>
+        )}
+      </summary>
+      <div className="px-5 pb-4">
+        {loading && <p className="text-xs text-gray-500 py-4">加载中...</p>}
+        {!loading && !data && <p className="text-xs text-gray-500 py-4">暂无数据</p>}
+        {!loading && data && (
+          <div className="space-y-4">
+            {/* Summary */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="rounded-lg border border-white/[0.06] bg-black/20 p-3">
+                <p className="text-[10px] text-gray-600">累计生成次数</p>
+                <p className="text-lg font-semibold text-gray-200">{data.summary.totalGenerations}</p>
+              </div>
+              <div className="rounded-lg border border-white/[0.06] bg-black/20 p-3">
+                <p className="text-[10px] text-gray-600">总 Token 用量</p>
+                <p className="text-lg font-semibold text-gray-200">{(data.summary.totalTokens / 1000).toFixed(1)}K</p>
+              </div>
+              <div className="rounded-lg border border-white/[0.06] bg-black/20 p-3">
+                <p className="text-[10px] text-gray-600">平均耗时</p>
+                <p className="text-lg font-semibold text-gray-200">{(data.summary.avgDurationMs / 1000).toFixed(1)}s</p>
+              </div>
+              <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/[0.04] p-3">
+                <p className="text-[10px] text-gray-600">预估成本</p>
+                <p className="text-lg font-semibold text-emerald-400">&yen;{data.summary.estimatedCostYuan.toFixed(2)}</p>
+              </div>
+            </div>
+
+            {/* Pricing info */}
+            {data.pricing && (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-gray-600">
+                <span>
+                  模型 <span className="text-gray-400">{data.pricing.model}</span>
+                </span>
+                <span>
+                  输入 <span className="text-gray-400">&yen;{data.pricing.promptPricePerM}/M tokens</span>
+                </span>
+                <span>
+                  输出 <span className="text-gray-400">&yen;{data.pricing.completionPricePerM}/M tokens</span>
+                </span>
+                {data.pricing.isEstimate && (
+                  <span className="rounded bg-amber-500/10 px-1.5 py-0.5 text-amber-400/80">预估值</span>
+                )}
+                <span>
+                  生效 <span className="text-gray-500">{data.pricing.effectiveDate}</span>
+                </span>
+                {data.pricing.source && (
+                  <a href={data.pricing.source} target="_blank" rel="noopener noreferrer" className="underline hover:text-gray-400">
+                    价格来源
+                  </a>
+                )}
+              </div>
+            )}
+
+            {/* Per-period breakdown */}
+            {data.byPeriod.length > 0 && (
+              <div>
+                <h4 className="text-xs font-medium text-gray-400 mb-2">按期次统计</h4>
+                <div className="space-y-1">
+                  {data.byPeriod.map((p) => (
+                    <div key={p.period} className="flex items-center justify-between rounded bg-black/20 px-3 py-2">
+                      <span className="text-xs text-gray-400">{p.period}</span>
+                      <div className="flex items-center gap-4 text-[10px] text-gray-500">
+                        <span>{p.count} 次</span>
+                        <span>{(p.totalTokens / 1000).toFixed(1)}K tokens</span>
+                        <span>{(p.durationMs / 1000).toFixed(1)}s</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Recent records */}
+            {data.recentRecords.length > 0 && (
+              <div>
+                <h4 className="text-xs font-medium text-gray-400 mb-2">最近生成记录</h4>
+                <div className="max-h-48 space-y-1 overflow-auto">
+                  {data.recentRecords.map((r) => (
+                    <div key={r.id} className="flex items-center justify-between rounded bg-black/20 px-3 py-1.5">
+                      <div className="flex items-center gap-3">
+                        <span className="text-[10px] text-gray-500">{new Date(r.createdAt).toLocaleString("zh-CN")}</span>
+                        <span className="text-[10px] text-gray-400">{r.period}</span>
+                        {r.qualityStatus && (
+                          <span className={`text-[10px] ${r.qualityStatus === "passed" ? "text-emerald-500" : "text-red-500"}`}>
+                            {r.qualityStatus === "passed" ? "质检通过" : "质检失败"}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-3 text-[10px] text-gray-600">
+                        <span>{r.totalTokens ? `${(r.totalTokens / 1000).toFixed(1)}K` : "-"}</span>
+                        <span>{r.durationMs ? `${(r.durationMs / 1000).toFixed(1)}s` : "-"}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </details>
   );
 }

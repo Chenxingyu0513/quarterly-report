@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import { getReportMeta, parseQualityIssues } from "./workstation-data";
@@ -5,11 +6,13 @@ import { getPrisma } from "./prisma";
 import { getWorkstationDataSource } from "./workstation-cases";
 import { formatReportPeriod } from "./report-period";
 import { optimizeImage, reoptimizeImagesInDir } from "./image-optimize";
+import { calculateReportStats } from "./report-stats";
 
 const ROOT = /* turbopackIgnore: true */ process.cwd();
 const OUTPUT_PATH = path.join(ROOT, "src", "data", "quality-issues.ts");
 const AI_INSIGHTS_PATH = path.join(ROOT, "src", "data", "ai-insights.ts");
 const PUBLISHED_DIR = path.join(ROOT, "data", "published-reports");
+const PDF_IMAGE_BUDGET_BYTES = 28 * 1024 * 1024;
 
 // ── Types ────────────────────────────────────────────────
 
@@ -19,6 +22,9 @@ export interface PublishVerification {
   imageCount: number;
   totalImages: number;
   expectedImages: number;
+  dedupCount: number;
+  missingCount: number;
+  orphanCount: number;
   passed: boolean;
 }
 
@@ -36,6 +42,7 @@ export interface PublishResult {
   reportUrl?: string;
   verification?: PublishVerification;
   isRepublish?: boolean;
+  imageStats?: { total: number; dedup: number };
   failedStage?: "prerequisites" | "snapshot" | "pdf" | "switch" | "verification";
   error?: string;
 }
@@ -113,7 +120,7 @@ async function snapshotImages(
   includedCases: Record<string, unknown>[],
   imagesDir: string,
   slug: string,
-): Promise<Record<string, unknown>[]> {
+): Promise<{ cases: Record<string, unknown>[]; dedupCount: number; totalPhotos: number }> {
   fs.mkdirSync(imagesDir, { recursive: true });
 
   const updatedCases: Record<string, unknown>[] = includedCases.map((c) => {
@@ -122,6 +129,10 @@ async function snapshotImages(
     return { ...c, photos: [...photos] };
   });
 
+  // Hash → filePath map for dedup across cases
+  const hashDedupMap = new Map<string, string>();
+  let dedupCount = 0;
+  let totalPhotos = 0;
   let token: string | null = null;
 
   for (let ci = 0; ci < updatedCases.length; ci++) {
@@ -139,6 +150,8 @@ async function snapshotImages(
         newPhotos.push(photoUrl);
         continue;
       }
+
+      totalPhotos++;
 
       const { getTenantToken, clearCachedToken, getDownloadUrl, fetchWithRetry, extFromContentType } = await import("./feishu");
 
@@ -174,15 +187,34 @@ async function snapshotImages(
         throw new Error(`图片下载失败 (${parsed.mediaId}): HTTP ${res.status}`);
       }
 
+      const rawBuffer = Buffer.from(await res.arrayBuffer());
+
+      // Compute hash for dedup
+      const hash = crypto.createHash("sha256").update(rawBuffer).digest("hex");
+
       const contentType = res.headers.get("content-type") || "image/jpeg";
-      const ext = extFromContentType(contentType);
+      const sourceExt = extFromContentType(contentType);
       const caseId = c.id as number;
-      const filename = `${caseId}-${pi}.${ext}`;
+      const sourceFilename = `${caseId}-${pi}.${sourceExt}`;
+      const filename = `${caseId}-${pi}.jpg`;
       const filePath = path.join(imagesDir, filename);
 
-      const rawBuffer = Buffer.from(await res.arrayBuffer());
-      const optimized = await optimizeImage(rawBuffer, filename);
+      // Check for duplicate: reuse existing image URL (prevents duplicate embedding in PDF)
+      const existingPath = hashDedupMap.get(hash);
+      if (existingPath) {
+        const existingFilename = path.basename(existingPath);
+        newPhotos.push(`/api/reports/${slug}/images/${existingFilename}`);
+        dedupCount++;
+        continue;
+      }
+
+      const optimized = await optimizeImage(rawBuffer, sourceFilename);
       fs.writeFileSync(filePath, optimized);
+
+      // Store optimized file hash for future dedup
+      const optHash = crypto.createHash("sha256").update(optimized).digest("hex");
+      hashDedupMap.set(hash, filePath);
+      hashDedupMap.set(optHash, filePath);
 
       newPhotos.push(`/api/reports/${slug}/images/${filename}`);
     }
@@ -190,7 +222,15 @@ async function snapshotImages(
     c.photos = newPhotos;
   }
 
-  return updatedCases;
+  return { cases: updatedCases, dedupCount, totalPhotos };
+}
+
+function getDirectoryBytes(dir: string): number {
+  if (!fs.existsSync(dir)) return 0;
+  return fs.readdirSync(dir).reduce((total, filename) => {
+    const stat = fs.statSync(path.join(dir, filename));
+    return total + (stat.isFile() ? stat.size : 0);
+  }, 0);
 }
 
 // ── PDF Generation from Snapshot ─────────────────────────
@@ -249,7 +289,7 @@ async function generatePdfFromSnapshot(
   const printUrl = `${baseUrl.replace(/\/$/, "")}/api/workstation/snapshot-print?slug=${encodeURIComponent(slug)}`;
   const pdfPath = path.join(tmpDir, "report.pdf");
 
-  const browser = await chromium.launch({ channel: "chrome" });
+  const browser = await chromium.launch();
   try {
     const context = await browser.newContext();
 
@@ -364,7 +404,7 @@ async function generatePdfFromSnapshot(
     });
     console.log(`[PDF] 已重新优化 ${reoptResult.count} 张图片 (共 ${(reoptResult.totalBytes / (1024 * 1024)).toFixed(1)} MB)`);
 
-    const browser2 = await chromium.launch({ channel: "chrome" });
+    const browser2 = await chromium.launch();
     try {
       const context2 = await browser2.newContext();
       const cookieValue2 = generateAuthCookieValue();
@@ -473,14 +513,53 @@ function verifyPublish(slug: string): PublishVerification {
     }).length;
   }
 
+  // Extract unique referenced filenames from all photo URLs
+  const uniqueRefs = new Set<string>();
+  if (expectedImages > 0 && fs.existsSync(reportPath)) {
+    const report = JSON.parse(fs.readFileSync(reportPath, "utf-8"));
+    for (const issue of report.includedIssues || []) {
+      for (const photoUrl of (Array.isArray(issue.photos) ? issue.photos : [])) {
+        const match = /[^/]+$/.exec(String(photoUrl));
+        if (match) uniqueRefs.add(match[0]);
+      }
+    }
+  }
+  const uniqueCount = uniqueRefs.size;
+  const dedupCount = Math.max(0, expectedImages - uniqueCount);
+
+  let missingCount = 0;
+  let orphanCount = 0;
+  if (uniqueCount > 0 && fs.existsSync(imagesDir)) {
+    const files = fs.readdirSync(imagesDir).filter((f) => {
+      const stat = fs.statSync(path.join(imagesDir, f));
+      return stat.isFile() && stat.size > 0;
+    });
+    const fileSet = new Set(files.map((f) => path.basename(f)));
+    for (const ref of uniqueRefs) {
+      if (!fileSet.has(ref)) missingCount++;
+    }
+    orphanCount = files.filter((f) => !uniqueRefs.has(path.basename(f))).length;
+  }
+
   const passed =
     pageAccessible &&
     pdfExists &&
     expectedImages > 0 &&
     imageCount === totalImages &&
-    imageCount === expectedImages;
+    missingCount === 0 &&
+    orphanCount === 0;
 
-  return { pageAccessible, pdfExists, imageCount, totalImages, expectedImages, passed };
+  return {
+    pageAccessible,
+    pdfExists,
+    imageCount,
+    totalImages,
+    expectedImages,
+    dedupCount,
+    missingCount,
+    orphanCount,
+    passed,
+  };
 }
 
 // ── Last Publish Info ────────────────────────────────────
@@ -562,10 +641,12 @@ export function hasBackup(slug: string): boolean {
 // ── Main Publish Function ────────────────────────────────
 
 export async function publishReport(requestBaseUrl?: string): Promise<PublishResult> {
-  if (!fs.existsSync(OUTPUT_PATH)) {
+  const hasQualityData = fs.existsSync(OUTPUT_PATH) || fs.existsSync(path.join(ROOT, "data", "runtime", "quality-issues.json"));
+  if (!hasQualityData) {
     return { success: false, error: "请先完成数据同步" };
   }
-  if (!fs.existsSync(AI_INSIGHTS_PATH)) {
+  const hasAiData = fs.existsSync(AI_INSIGHTS_PATH) || fs.existsSync(path.join(ROOT, "data", "runtime", "ai-insights.json"));
+  if (!hasAiData) {
     return { success: false, error: "请先确认 AI 内容" };
   }
 
@@ -586,9 +667,15 @@ export async function publishReport(requestBaseUrl?: string): Promise<PublishRes
   cleanupDir(tmpDir);
 
   try {
-    // 2. Prepare data
-    const issuesContent = fs.readFileSync(OUTPUT_PATH, "utf-8");
-    const allCases = parseQualityIssues(issuesContent);
+    // 2. Prepare data — prefer runtime JSON
+    const runtimeQualityPath = path.join(ROOT, "data", "runtime", "quality-issues.json");
+    let allCases: Record<string, unknown>[];
+    if (fs.existsSync(runtimeQualityPath)) {
+      allCases = JSON.parse(fs.readFileSync(runtimeQualityPath, "utf-8"));
+    } else {
+      const issuesContent = fs.readFileSync(OUTPUT_PATH, "utf-8");
+      allCases = parseQualityIssues(issuesContent);
+    }
 
     // Postgres mode: override selection states from database
     if (getWorkstationDataSource() === "postgres") {
@@ -620,10 +707,8 @@ export async function publishReport(requestBaseUrl?: string): Promise<PublishRes
       includedCases.filter((c) => c.isTypicalCase === true),
     );
 
-    const totalWaterVolume = includedCases.reduce(
-      (sum, c) => sum + (typeof c.waterVolume === "number" ? c.waterVolume : 0),
-      0,
-    );
+    const reportStats = calculateReportStats(includedCases);
+    const totalWaterVolume = reportStats.totalWaterVolume;
 
     const typeMap: Record<string, number> = {};
     for (const c of includedCases) {
@@ -642,7 +727,21 @@ export async function publishReport(requestBaseUrl?: string): Promise<PublishRes
 
     // 3. Download images
     stage = "snapshot";
-    const casesWithLocalImages = await snapshotImages(includedCases, imagesDir, slug);
+    const snapshotResult = await snapshotImages(includedCases, imagesDir, slug);
+    const casesWithLocalImages = snapshotResult.cases;
+
+    const initialImageBytes = getDirectoryBytes(imagesDir);
+    if (initialImageBytes > PDF_IMAGE_BUDGET_BYTES) {
+      const budgetResult = await reoptimizeImagesInDir(imagesDir, {
+        maxDimension: 1000,
+        jpegQuality: 60,
+      });
+      console.log(
+        `[PDF] 图片预处理：${budgetResult.count} 张，` +
+        `${(initialImageBytes / (1024 * 1024)).toFixed(1)} MB -> ` +
+        `${(budgetResult.totalBytes / (1024 * 1024)).toFixed(1)} MB`,
+      );
+    }
 
     const caseImageMap = new Map<number, string[]>();
     for (const c of casesWithLocalImages) {
@@ -675,10 +774,9 @@ export async function publishReport(requestBaseUrl?: string): Promise<PublishRes
       typicalCasePages: updatedTypicalCasePages,
       CASES_PER_PAGE,
       stats: {
-        totalIssues: includedCases.length,
+        ...reportStats,
         keyCaseCount: keyCasesList.length,
         typicalCaseCount: updatedTypicalCases.length,
-        totalWaterVolume,
       },
       problemTypeStats,
     };
@@ -698,15 +796,31 @@ export async function publishReport(requestBaseUrl?: string): Promise<PublishRes
       },
     }, null, 2), "utf-8");
 
-    // Read AI insights
-    const aiContent = fs.readFileSync(AI_INSIGHTS_PATH, "utf-8");
-    const rootCausesMatch = aiContent.match(/export const rootCauses\s*=\s*\[([\s\S]*?)\];/);
-    const improvementsMatch = aiContent.match(/export const improvements\s*=\s*\[([\s\S]*?)\];/);
+    // Read AI insights — prefer runtime JSON
+    const runtimeAiPath = path.join(ROOT, "data", "runtime", "ai-insights.json");
+    let aiRootCauses: Array<{ title: string; desc: string }> = [];
+    let aiImprovements: Array<{ title: string; desc: string }> = [];
+    if (fs.existsSync(runtimeAiPath)) {
+      try {
+        const aiJson = JSON.parse(fs.readFileSync(runtimeAiPath, "utf-8"));
+        aiRootCauses = aiJson.rootCauses || [];
+        aiImprovements = aiJson.improvements || [];
+      } catch { /* fall through */ }
+    }
+    if (aiRootCauses.length === 0 && fs.existsSync(AI_INSIGHTS_PATH)) {
+      const aiContent = fs.readFileSync(AI_INSIGHTS_PATH, "utf-8");
+      const rootCausesMatch = aiContent.match(/export const rootCauses\s*=\s*\[([\s\S]*?)\];/);
+      const improvementsMatch = aiContent.match(/export const improvements\s*=\s*\[([\s\S]*?)\];/);
+      if (rootCausesMatch) {
+        aiRootCauses = parseInsightsArray(rootCausesMatch[1]);
+        aiImprovements = improvementsMatch ? parseInsightsArray(improvementsMatch[1]) : [];
+      }
+    }
 
-    if (rootCausesMatch) {
+    if (aiRootCauses.length > 0) {
       fs.writeFileSync(path.join(tmpDir, "ai-insights.json"), JSON.stringify({
-        rootCauses: parseInsightsArray(rootCausesMatch[1]),
-        improvements: improvementsMatch ? parseInsightsArray(improvementsMatch[1]) : [],
+        rootCauses: aiRootCauses,
+        improvements: aiImprovements,
       }, null, 2), "utf-8");
     }
 
@@ -725,7 +839,8 @@ export async function publishReport(requestBaseUrl?: string): Promise<PublishRes
       throw new Error(
         `发布快照不完整：meta=${verification.pageAccessible ? "正常" : "缺失"}，` +
         `PDF=${verification.pdfExists ? "正常" : "缺失"}，` +
-        `图片=${verification.imageCount}/${verification.expectedImages}`,
+        `图片=${verification.imageCount}/${verification.expectedImages}，` +
+        `去重=${verification.dedupCount}，缺失=${verification.missingCount}，孤立=${verification.orphanCount}`,
       );
     }
 
@@ -743,6 +858,10 @@ export async function publishReport(requestBaseUrl?: string): Promise<PublishRes
       reportUrl: `/reports/${slug}`,
       verification,
       isRepublish,
+      imageStats: {
+        total: snapshotResult.totalPhotos,
+        dedup: snapshotResult.dedupCount,
+      },
     };
   } catch (err: unknown) {
     // Cleanup temp dir on failure
@@ -847,9 +966,28 @@ export async function generatePdf(): Promise<{
     return { success: false, error: "请先发布汇报" };
   }
 
-  const tmpDir = path.join(PUBLISHED_DIR, `.tmp-pdf-${slug}`);
+  const tmpDir = path.join(PUBLISHED_DIR, `.tmp-${slug}`);
   cleanupDir(tmpDir);
   fs.mkdirSync(tmpDir, { recursive: true });
+
+  // Copy images from published dir so reoptimization can work if PDF exceeds budget
+  const srcImagesDir = path.join(publishDir, "images");
+  const tmpImagesDir = path.join(tmpDir, "images");
+  if (fs.existsSync(srcImagesDir)) {
+    fs.mkdirSync(tmpImagesDir, { recursive: true });
+    for (const f of fs.readdirSync(srcImagesDir)) {
+      fs.copyFileSync(path.join(srcImagesDir, f), path.join(tmpImagesDir, f));
+    }
+  }
+
+  // Copy JSON files so loadSnapshot() finds the tmp dir and adds ?snapshot=1 to images
+  for (const jsonFile of ["report.json", "ai-insights.json", "meta.json"]) {
+    const srcFile = path.join(publishDir, jsonFile);
+    const dstFile = path.join(tmpDir, jsonFile);
+    if (fs.existsSync(srcFile)) {
+      fs.copyFileSync(srcFile, dstFile);
+    }
+  }
 
   try {
     await generatePdfFromSnapshot(slug, tmpDir, undefined);

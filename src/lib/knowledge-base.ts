@@ -197,22 +197,41 @@ export async function updateEntry(
   const existing = await prisma.knowledgeEntry.findUnique({ where: { slug } });
   if (!existing) throw new Error(`条目不存在: ${slug}`);
 
-  return prisma.knowledgeEntry.update({
-    where: { slug },
-    data: {
-      name: data.name,
-      content: data.content,
-      aliases: data.aliases,
-      riskLevel: data.riskLevel ?? null,
-      structuredData: data.structuredData as JsonValue,
-      changeReason: data.changeReason,
-      createdBy: data.createdBy,
-      // Bump version on content change
-      ...(data.content ? { version: existing.version + 1 } : {}),
-    },
-    include: {
-      category: { select: { slug: true, name: true } },
-    },
+  const contentChanged = data.content !== undefined && data.content !== existing.content;
+
+  return prisma.$transaction(async (tx) => {
+    if (contentChanged) {
+      await tx.knowledgeEntryVersion.create({
+        data: {
+          entryId: existing.id,
+          entrySlug: existing.slug,
+          version: existing.version,
+          name: existing.name,
+          content: existing.content,
+          structuredData: existing.structuredData as JsonValue,
+          changeReason: data.changeReason,
+          createdBy: data.createdBy,
+        },
+      });
+    }
+
+    return tx.knowledgeEntry.update({
+      where: { slug },
+      data: {
+        name: data.name,
+        content: data.content,
+        aliases: data.aliases,
+        riskLevel: data.riskLevel ?? null,
+        structuredData: data.structuredData as JsonValue,
+        changeReason: data.changeReason,
+        createdBy: data.createdBy,
+        sourceId: contentChanged ? existing.id : existing.sourceId,
+        ...(contentChanged ? { version: existing.version + 1 } : {}),
+      },
+      include: {
+        category: { select: { slug: true, name: true } },
+      },
+    });
   });
 }
 
@@ -264,4 +283,97 @@ export async function batchDeleteEntries(slugs: string[]) {
     where: { slug: { in: slugs } },
   });
   return { deleted: result.count };
+}
+
+// ─── 版本历史 ─────────────────────────────────────────────────
+
+export interface VersionSummary {
+  id: string;
+  version: number;
+  name: string;
+  changeReason: string | null;
+  createdBy: string | null;
+  createdAt: Date;
+}
+
+export interface VersionDetail extends VersionSummary {
+  content: string;
+  structuredData: unknown;
+}
+
+export async function getEntryVersions(slug: string): Promise<VersionSummary[]> {
+  const prisma = getPrisma();
+  const versions = await prisma.knowledgeEntryVersion.findMany({
+    where: { entrySlug: slug },
+    orderBy: { version: "desc" },
+    select: {
+      id: true,
+      version: true,
+      name: true,
+      changeReason: true,
+      createdBy: true,
+      createdAt: true,
+    },
+  });
+  return versions;
+}
+
+export async function getEntryVersion(versionId: string): Promise<VersionDetail | null> {
+  const prisma = getPrisma();
+  const v = await prisma.knowledgeEntryVersion.findUnique({
+    where: { id: versionId },
+  });
+  if (!v) return null;
+  return {
+    id: v.id,
+    version: v.version,
+    name: v.name,
+    changeReason: v.changeReason,
+    createdBy: v.createdBy,
+    createdAt: v.createdAt,
+    content: v.content,
+    structuredData: v.structuredData,
+  };
+}
+
+export async function rollbackEntry(slug: string, versionId: string, createdBy?: string) {
+  const prisma = getPrisma();
+  const entry = await prisma.knowledgeEntry.findUnique({ where: { slug } });
+  if (!entry) throw new Error(`条目不存在: ${slug}`);
+
+  const targetVersion = await prisma.knowledgeEntryVersion.findUnique({ where: { id: versionId } });
+  if (!targetVersion || targetVersion.entrySlug !== slug) {
+    throw new Error(`版本不存在: ${versionId}`);
+  }
+
+  return prisma.$transaction(async (tx) => {
+    await tx.knowledgeEntryVersion.create({
+      data: {
+        entryId: entry.id,
+        entrySlug: entry.slug,
+        version: entry.version,
+        name: entry.name,
+        content: entry.content,
+        structuredData: entry.structuredData as JsonValue,
+        changeReason: `回滚到 v${targetVersion.version}`,
+        createdBy: createdBy || null,
+      },
+    });
+
+    return tx.knowledgeEntry.update({
+      where: { slug },
+      data: {
+        content: targetVersion.content,
+        name: targetVersion.name,
+        structuredData: targetVersion.structuredData as JsonValue,
+        version: entry.version + 1,
+        sourceId: entry.id,
+        changeReason: `回滚到 v${targetVersion.version}`,
+        createdBy: createdBy || null,
+      },
+      include: {
+        category: { select: { slug: true, name: true } },
+      },
+    });
+  });
 }
