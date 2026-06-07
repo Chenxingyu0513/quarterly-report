@@ -4,7 +4,7 @@ import { getReportMeta, parseQualityIssues } from "./workstation-data";
 import { getPrisma } from "./prisma";
 import { getWorkstationDataSource } from "./workstation-cases";
 import { formatReportPeriod } from "./report-period";
-import { optimizeImage } from "./image-optimize";
+import { optimizeImage, reoptimizeImagesInDir } from "./image-optimize";
 
 const ROOT = /* turbopackIgnore: true */ process.cwd();
 const OUTPUT_PATH = path.join(ROOT, "src", "data", "quality-issues.ts");
@@ -350,6 +350,58 @@ async function generatePdfFromSnapshot(
 
   if (!fs.existsSync(pdfPath)) {
     throw new Error("PDF 文件未生成");
+  }
+
+  const pdfSizeMB = fs.statSync(pdfPath).size / (1024 * 1024);
+  console.log(`[PDF] 生成完成，体积 ${pdfSizeMB.toFixed(1)} MB`);
+
+  if (pdfSizeMB > 50) {
+    console.warn(`[PDF] 体积超标 (${pdfSizeMB.toFixed(1)} MB > 50 MB)，降质重试...`);
+    const imagesDir = path.join(tmpDir, "images");
+    const reoptResult = await reoptimizeImagesInDir(imagesDir, {
+      maxDimension: 1000,
+      jpegQuality: 60,
+    });
+    console.log(`[PDF] 已重新优化 ${reoptResult.count} 张图片 (共 ${(reoptResult.totalBytes / (1024 * 1024)).toFixed(1)} MB)`);
+
+    const browser2 = await chromium.launch({ channel: "chrome" });
+    try {
+      const context2 = await browser2.newContext();
+      const cookieValue2 = generateAuthCookieValue();
+      if (cookieValue2) {
+        const isSecure2 = baseUrl.startsWith("https://");
+        await context2.addCookies([{
+          name: "workstation-auth",
+          value: cookieValue2,
+          domain: new URL(baseUrl).hostname,
+          path: "/",
+          httpOnly: true,
+          sameSite: "Lax" as const,
+          secure: isSecure2,
+        }]);
+      }
+      const page2 = await context2.newPage();
+      await page2.goto(printUrl, { waitUntil: "networkidle" });
+      await page2.waitForTimeout(2000);
+
+      await page2.pdf({
+        path: pdfPath,
+        format: "A4",
+        landscape: true,
+        printBackground: true,
+        margin: { top: "0", right: "0", bottom: "0", left: "0" },
+      });
+    } finally {
+      await browser2.close();
+    }
+
+    const retrySizeMB = fs.statSync(pdfPath).size / (1024 * 1024);
+    console.log(`[PDF] 降质后体积 ${retrySizeMB.toFixed(1)} MB`);
+    if (retrySizeMB > 50) {
+      throw new Error(`PDF 体积仍超标: ${retrySizeMB.toFixed(1)} MB > 50 MB，请检查图片源文件`);
+    }
+  } else if (pdfSizeMB > 30) {
+    console.warn(`[PDF] 体积偏大 (${pdfSizeMB.toFixed(1)} MB)，建议后续进一步压缩`);
   }
 }
 

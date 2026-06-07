@@ -42,8 +42,7 @@ describe("optimizeImage", () => {
     expect(result.length).toBeGreaterThan(0);
   });
 
-  it("returns original buffer for small PNG (no resize needed)", async () => {
-    // 1x1 PNG
+  it("converts small PNG to JPEG with white background", async () => {
     const minPng = Buffer.from([
       0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
       0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
@@ -54,7 +53,9 @@ describe("optimizeImage", () => {
     ]);
     const result = await optimizeImage(minPng, "test.png");
     expect(Buffer.isBuffer(result)).toBe(true);
-    expect(result.length).toBeGreaterThan(0);
+    // PNG → JPEG: result is a JPEG (starts with FF D8 FF)
+    expect(result[0]).toBe(0xff);
+    expect(result[1]).toBe(0xd8);
   });
 
   it("returns original buffer for invalid image data", async () => {
@@ -64,7 +65,7 @@ describe("optimizeImage", () => {
     expect(result).toBe(invalid);
   });
 
-  it("returns original buffer for unsupported extension", async () => {
+  it("converts unsupported formats (e.g. BMP) to JPEG", async () => {
     const result = await optimizeImage(MINI_JPEG, "test.bmp");
     expect(Buffer.isBuffer(result)).toBe(true);
     expect(result.length).toBeGreaterThan(0);
