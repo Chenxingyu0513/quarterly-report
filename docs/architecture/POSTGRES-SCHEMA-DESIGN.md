@@ -1,4 +1,4 @@
-# Postgres Schema 设计
+﻿# Postgres Schema 设计
 
 > 定义正式数据层的表结构、字段设计和迁移策略
 
@@ -500,6 +500,51 @@ model FeishuSyncRecord {
 
 ---
 
+
+### 13. user_operation_logs（用户操作日志）
+
+记录系统操作审计轨迹。每次同步、发布、AI 生成等操作记录一条日志。
+
+model UserOperationLog {
+  id             String   @id @default(cuid())
+  reportPeriodId String?
+  action         String
+  detail         String?
+  operator       String?
+  ipAddress      String?
+  status         String   @default("success")
+  errorMessage   String?
+  durationMs     Int?
+  createdAt      DateTime @default(now())
+
+  @@index([reportPeriodId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("user_operation_logs")
+}
+
+### 14. customer_master（客户主数据）
+
+从 Oracle 导入的客户基础信息，用于案例户名、区域、地址的补充和校验。
+
+model CustomerMaster {
+  registrationNumber  String   @id
+  customerName        String?
+  area                String?
+  installationAddress String?
+  source              String   @default("oracle")
+  importedAt          DateTime @default(now())
+  batchId             String?
+  isValid             Boolean  @default(true)
+  invalidReason       String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([area])
+  @@index([customerName])
+  @@map("customer_master")
+}
+
 ## 四、ER 关系图
 
 ```
@@ -695,6 +740,7 @@ model FeishuSyncRecord {
 | 变量 | 说明 | 何时需要 |
 |------|------|---------|
 | `DATABASE_URL` | Postgres 连接字符串 | 第一阶段 |
+| `WORKSTATION_DATA_SOURCE` | 工作台案例数据源：`postgres` 或 `legacy`；未配置默认 `legacy`，数据库故障时不自动回退 | 第三阶段 |
 
 ---
 

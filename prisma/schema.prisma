@@ -1,6 +1,5 @@
 generator client {
-  provider = "prisma-client"
-  output   = "./generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
@@ -208,4 +207,44 @@ model FeishuSyncRecord {
   @@index([reportPeriodId])
   @@index([status])
   @@map("feishu_sync_records")
+}
+
+// ─── 用户操作日志 ───────────────────────────────────────────────
+
+model UserOperationLog {
+  id             String   @id @default(cuid())
+  reportPeriodId String? // 关联期次（可选，部分操作无关期次）
+  action         String   // 操作类型：'sync_feishu' | 'update_selection' | 'generate_ai' | 'confirm_ai' | 'publish' | 'rollback' | 'export_pdf' | 'import_customer'
+  detail         String? // 操作详情 JSON
+  operator       String? // 操作人标识
+  ipAddress      String? // 来源 IP
+  status         String   @default("success") // 'success' | 'failed' | 'partial'
+  errorMessage   String? // 错误信息
+  durationMs     Int? // 耗时（毫秒）
+  createdAt      DateTime @default(now())
+
+  @@index([reportPeriodId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("user_operation_logs")
+}
+
+// ─── 客户主数据 ───────────────────────────────────────────────
+
+model CustomerMaster {
+  registrationNumber String  @id // 注册号（主键）
+  customerName       String? // 户名
+  area               String? // 客服区（营业服务东区/西区）
+  installationAddress String? // 装表位置
+  source             String  @default("oracle") // 数据来源：'oracle' | 'manual'
+  importedAt         DateTime @default(now()) // 导入时间
+  batchId            String? // 导入批次 ID
+  isValid            Boolean  @default(true) // 是否有效
+  invalidReason      String? // 无效原因
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([area])
+  @@index([customerName])
+  @@map("customer_master")
 }
