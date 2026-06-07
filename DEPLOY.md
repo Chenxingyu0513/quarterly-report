@@ -28,6 +28,26 @@ openssl rand -hex 32
 
 ## 本地部署
 
+### 方式一：Docker Compose（推荐）
+
+```bash
+# 1. 配置环境变量
+cp .env.example .env
+# 编辑 .env 填入 WORKSTATION_PASSWORD、AUTH_SECRET、PUBLISH_BASE_URL=http://localhost:3000
+
+# 2. 创建数据目录
+mkdir -p data/published-reports data/backups data/runtime
+
+# 3. 启动
+docker compose up -d
+
+# 4. 验证
+curl http://localhost:3000/api/health
+# → {"status":"healthy","checks":{"database":"ok","data_dir":"ok","disk_writable":"ok",...}}
+```
+
+### 方式二：手动启动
+
 ```bash
 # 1. 安装依赖
 npm install

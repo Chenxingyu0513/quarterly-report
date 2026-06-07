@@ -33,6 +33,9 @@ RUN npm ci
 # Copy source code
 COPY . .
 
+# Generate Prisma client
+RUN npx prisma generate
+
 # Install Playwright browsers
 RUN npx playwright install chrome --with-deps
 

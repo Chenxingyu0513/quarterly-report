@@ -1,0 +1,57 @@
+# 稳定版生产演练 Docker Compose
+# 用法：docker compose up -d
+# 健康检查：curl http://localhost:3000/api/health
+
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - HOSTNAME=0.0.0.0
+      - WORKSTATION_PASSWORD=${WORKSTATION_PASSWORD:-}
+      - AUTH_SECRET=${AUTH_SECRET:-}
+      - PUBLISH_BASE_URL=${PUBLISH_BASE_URL:-http://localhost:3000}
+      - DATABASE_URL=postgresql://quarterly_app:${DB_APP_PASSWORD:-quarterly_dev}@db:5432/quarterly
+      - FEISHU_APP_ID=${FEISHU_APP_ID:-}
+      - FEISHU_APP_SECRET=${FEISHU_APP_SECRET:-}
+      - FEISHU_APP_TOKEN=${FEISHU_APP_TOKEN:-}
+      - FEISHU_TABLE_ID=${FEISHU_TABLE_ID:-}
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}
+    volumes:
+      - published_data:/app/data/published-reports
+      - backup_data:/app/data/backups
+      - audit_data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/health').then(r=>r.json()).then(d=>{if(d.status!=='healthy')process.exit(1)})"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=quarterly_admin
+      - POSTGRES_PASSWORD=${DB_ADMIN_PASSWORD:-quarterly_admin_dev}
+      - POSTGRES_DB=quarterly
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quarterly_admin -d quarterly"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  published_data:
+  backup_data:
+  pg_data:
+  audit_data:
